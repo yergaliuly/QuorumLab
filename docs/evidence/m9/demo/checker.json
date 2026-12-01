@@ -1,0 +1,15 @@
+{
+  "schema" : 1,
+  "historySha256" : "97ea89de2df5511e5e460621c2af67b926361c6486856f446625fc9f2e919bc5",
+  "goVersion" : "go1.27.4",
+  "verdict" : "Ok",
+  "model" : "quorumlab-kv-v1",
+  "porcupine" : "v1.3.1",
+  "operations" : 8,
+  "unknownOperations" : 2,
+  "elapsedNanos" : 252288,
+  "timeoutNanos" : 5000000000,
+  "valueRepresentation" : "exact-interned-v1",
+  "distinctNonemptyValues" : 2,
+  "revisionPruning" : "observed-mutations-and-reads-v2"
+}

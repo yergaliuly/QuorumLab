@@ -1,0 +1,13 @@
+:root {
+  --paper: #101722;
+  --surface: #151f2e;
+  --raised: #1c2a3d;
+  --ink: #e5ecf5;
+  --muted: #a3b1c5;
+  --blue: #91b4ff;
+  --teal: #8ac7a5;
+  --caution: #e6b66d;
+  --failure: #ff9b9b;
+  --line: #324158;
+  color-scheme: dark;
+}

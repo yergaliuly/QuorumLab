@@ -21,10 +21,20 @@ docs/evidence/m7/campaign-10000/*.jsonl linguist-generated=true
 gradlew text eol=lf
 gradlew.bat text eol=crlf
 *.jar binary
+*.mp4 binary
+docs/demo/** linguist-generated=true
+*.ts text eol=lf
+*.tsx text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.svg text eol=lf
 
 # Captured evidence must retain its actual bytes across Windows/Linux checkouts.
 docs/evidence/m8/** -text whitespace=cr-at-eol linguist-generated=true
 docs/evidence/m8/README.md linguist-generated=false
+docs/evidence/m9/** -text whitespace=cr-at-eol linguist-generated=true
+docs/evidence/m9/README.md linguist-generated=false
+docs/evidence/m9/gates/*.log -whitespace
 
 # Preserve supplied source documents byte-for-byte
 docs/TECHNICAL_SPECIFICATION.md -text

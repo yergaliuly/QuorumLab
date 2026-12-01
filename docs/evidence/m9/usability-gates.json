@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "status": "HUMAN_ACCEPTED_REMOTE_PENDING",
+  "date": "2026-12-01",
+  "tests": 18,
+  "typecheck": "PASS",
+  "productionBuild": "PASS",
+  "windowsDelivery": "HTML/JS/CSS/API 200; asset hashes match",
+  "deliveredAssets": [
+    {
+      "path": "/assets/index-U-khW3i0.js",
+      "sha256": "F60ECF196BFE85873B2D76AC6C4C752AE838A8E467EFCBB4EC6A80A61F7553D7"
+    },
+    {
+      "path": "/assets/index-BVWojQrp.css",
+      "sha256": "B635375CA3358E4BFF2CCAB728D5684091E7B28CC3F873CE645511091AEC10FB"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "quorum-dashboard/src/api.test.ts",
+      "sha256": "987894a5a58a69132b45b17a01509d6b5aaa479fbebebfbb82da0524731a2e05"
+    },
+    {
+      "path": "quorum-dashboard/src/api.ts",
+      "sha256": "7655fbd316afb1839ec97a2e1d41eec6c22a600956372704b909863c430d468e"
+    },
+    {
+      "path": "quorum-dashboard/src/App.test.tsx",
+      "sha256": "bd4d2fbbc1451ad4cacdd87284ef611ee01f3f4506f0f638cadbad78d873da33"
+    },
+    {
+      "path": "quorum-dashboard/src/App.tsx",
+      "sha256": "216c78a0f3d9bca32749660bcbf053c0a40353de5a45d14f72a37b9f4172efb6"
+    },
+    {
+      "path": "quorum-dashboard/src/ChaosPanel.tsx",
+      "sha256": "29686ef4b464d7f2450053433bc8c3910b9c0d3d0a9cebefe540c092ca29e0a5"
+    },
+    {
+      "path": "quorum-dashboard/src/EvidencePanel.tsx",
+      "sha256": "28a0c5bdc349c914aa2f951e30c92254339eb552942dc0e3da9f24dbf0121e96"
+    },
+    {
+      "path": "quorum-dashboard/src/Experiment.tsx",
+      "sha256": "273904432fc26e5ffe518ab1f3b41b7e54f148e1d94a4f63237baa51af18de9e"
+    },
+    {
+      "path": "quorum-dashboard/src/experimentModel.test.ts",
+      "sha256": "373ea5c72e133b0f5f34e762c9ae6d6ea3825575f47f7a6d697bad45494b9920"
+    },
+    {
+      "path": "quorum-dashboard/src/experimentModel.ts",
+      "sha256": "5c4c0ff017f306d7fc22e776ea2d5412de680ee027782dbfc0d0b2d7493172d7"
+    },
+    {
+      "path": "quorum-dashboard/src/format.ts",
+      "sha256": "b7f0efa0d65a3b09cb795ce5d0c27d8cde8b6f2eb6db52d19df6a6c839c4b5c5"
+    },
+    {
+      "path": "quorum-dashboard/src/LivePanels.tsx",
+      "sha256": "157d5330e2fbf0dfd1f6e7b4584ca4ed177a073d89a8104dd997efa589ed7a90"
+    },
+    {
+      "path": "quorum-dashboard/src/main.tsx",
+      "sha256": "2033467cf79583be738870b9a15c1fc5c60d6d7c6fca96ecac269bfe189a71cd"
+    },
+    {
+      "path": "quorum-dashboard/src/ServerIcon.tsx",
+      "sha256": "8cac4713b5a719623e52011cae11269f43b779797b688465e471dc769a7dc5f4"
+    },
+    {
+      "path": "quorum-dashboard/src/styles.css",
+      "sha256": "e0a8d2d2c008ea08ba505ee9d6a122f88a57bc03b221260944e6330891492dbf"
+    },
+    {
+      "path": "quorum-dashboard/src/tokens.css",
+      "sha256": "2f84fd0951c2eb9139a7c1bbc9678ff4e3f9e7b499451c94c5d3593331a925ba"
+    },
+    {
+      "path": "quorum-dashboard/src/vite-env.d.ts",
+      "sha256": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5"
+    }
+  ],
+  "visualReview": "User confirmed final condensed interface is clear and both tabs work. First start required assistance, recorded separately. No agent browser automation.",
+  "launchFix": {
+    "sourceManifestSha256": "7f76a8357451ee28d30fa875a6f11399d38c37dd60cc54abf8f9175fc0279f2a",
+    "defaultIPv4Flag": true,
+    "snapshot": "run-P1zQh9Mi",
+    "linux": {
+      "suites": 63,
+      "tests": 528,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "hostDrivenDemo": "PASS15 GET200 PorcupineOk MATCH/PASS"
+  },
+  "humanDemo": {
+    "checker": "Ok",
+    "value": "200",
+    "finishedAt": "2026-12-01T17:30:19.525704221Z",
+    "replay": "MATCH / PASS",
+    "outcome": "PASS",
+    "output": "user-review-002",
+    "startupAssistance": true
+  },
+  "limitations": [
+    "jsdom and HTTP checks do not verify browser rendering",
+    "No separate human keyboard/narrow viewport report",
+    "run4f generated UI assets replaced after retaining original copy; Java snapshot remains original"
+  ]
+}

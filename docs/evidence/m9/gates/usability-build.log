@@ -1,0 +1,14 @@
+
+> quorumlab-dashboard@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 24 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.77 kB │ gzip:  0.47 kB
+dist/assets/index-BVWojQrp.css   13.74 kB │ gzip:  3.77 kB
+dist/assets/index-U-khW3i0.js   256.01 kB │ gzip: 79.45 kB
+
+✓ built in 148ms

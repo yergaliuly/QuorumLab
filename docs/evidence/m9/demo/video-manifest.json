@@ -1,0 +1,15 @@
+{
+  "kind": "Data-driven visualization of an actual successful run; not a browser screen recording",
+  "inputSha256": {
+    "manifest.json": "6ed3569b1d321e82a9ed0cb6e2c3defc68a80a1690a22beaa7682da3233da4a5",
+    "steps.jsonl": "24e4646fc77142cee2b40de64391679ff54fff5c0a434466d7672f0dcb5bafac",
+    "demo-result.json": "0936d7c30117379556c5049ce74a1ea52faf310d7c94df4f1b181f25b482e332",
+    "history.json": "97ea89de2df5511e5e460621c2af67b926361c6486856f446625fc9f2e919bc5",
+    "checker.json": "2a211a46ca62414934866552b7b95ef27eb59725b93272835bb19284b402097e",
+    "replays.json": "b3d97d4e3a8b0ad80061b1227660bf4b047de1ec6b6e3d24b8a0aba2b46eb609",
+    "archived-evidence.json": "0b7d05287c2af35032c5ddbc8a8f154a180f74bca8a1f87f857c2bc89e4f8a2c"
+  },
+  "frames": 17,
+  "videoSha256": "d6ac911e8f59974ff31ee51bb313f2fef433428ad9abb348bc353e8c8f1f3aa5",
+  "scriptSha256": "53833f16772abe1ddc0c500d9afe0f5a0c759383f2b959681fe46ce9a0655e78"
+}

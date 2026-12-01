@@ -1,0 +1,120 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :quorum-integration:compileJava NO-SOURCE
+> Task :quorum-integration:processResources NO-SOURCE
+> Task :quorum-integration:classes UP-TO-DATE
+> Task :quorum-integration:jar UP-TO-DATE
+> Task :quorum-core:compileJava UP-TO-DATE
+> Task :quorum-kv:compileJava UP-TO-DATE
+> Task :quorum-checker:compileJava UP-TO-DATE
+> Task :quorum-client:compileJava UP-TO-DATE
+> Task :quorum-integration:compileTestFixturesJava UP-TO-DATE
+> Task :quorum-integration:processTestFixturesResources NO-SOURCE
+> Task :quorum-integration:testFixturesClasses UP-TO-DATE
+> Task :quorum-integration:testFixturesJar UP-TO-DATE
+> Task :quorum-checker:processResources NO-SOURCE
+> Task :quorum-checker:classes UP-TO-DATE
+> Task :quorum-checker:jar UP-TO-DATE
+> Task :quorum-client:processResources NO-SOURCE
+> Task :quorum-client:classes UP-TO-DATE
+> Task :quorum-client:jar UP-TO-DATE
+> Task :quorum-core:processResources NO-SOURCE
+> Task :quorum-core:classes UP-TO-DATE
+> Task :quorum-core:jar UP-TO-DATE
+> Task :quorum-storage:compileJava UP-TO-DATE
+> Task :quorum-simulator:compileJava UP-TO-DATE
+> Task :quorum-integration:compileTestJava UP-TO-DATE
+> Task :quorum-integration:processTestResources NO-SOURCE
+> Task :quorum-integration:testClasses UP-TO-DATE
+> Task :quorum-kv:processResources NO-SOURCE
+> Task :quorum-kv:classes UP-TO-DATE
+> Task :quorum-kv:jar UP-TO-DATE
+> Task :quorum-transport:protobufDummy UP-TO-DATE
+> Task :quorum-transport:extractIncludeProto UP-TO-DATE
+> Task :quorum-transport:extractProto UP-TO-DATE
+> Task :quorum-transport:generateProto UP-TO-DATE
+> Task :quorum-transport:compileJava UP-TO-DATE
+> Task :quorum-node:compileJava UP-TO-DATE
+> Task :quorum-node:processResources NO-SOURCE
+> Task :quorum-node:classes UP-TO-DATE
+> Task :quorum-node:jar UP-TO-DATE
+> Task :quorum-storage:processResources NO-SOURCE
+> Task :quorum-storage:classes UP-TO-DATE
+> Task :quorum-storage:jar UP-TO-DATE
+> Task :quorum-transport:processProtoResources UP-TO-DATE
+> Task :quorum-transport:processResources UP-TO-DATE
+> Task :quorum-transport:classes UP-TO-DATE
+> Task :quorum-transport:jar UP-TO-DATE
+> Task :quorum-node:startScripts UP-TO-DATE
+> Task :quorum-node:installDist UP-TO-DATE
+> Task :quorum-simulator:processResources NO-SOURCE
+> Task :quorum-simulator:classes UP-TO-DATE
+> Task :quorum-simulator:jar UP-TO-DATE
+> Task :quorum-integration:dockerTest
+> Task :quorum-lab:compileJava UP-TO-DATE
+> Task :quorum-lab:processResources NO-SOURCE
+> Task :quorum-lab:classes UP-TO-DATE
+> Task :quorum-lab:compileTestJava UP-TO-DATE
+> Task :quorum-lab:processTestResources NO-SOURCE
+> Task :quorum-lab:testClasses UP-TO-DATE
+> Task :quorum-lab:dockerTest
+> Task :quorum-bench:compileJava UP-TO-DATE
+> Task :quorum-bench:processResources NO-SOURCE
+> Task :quorum-bench:classes UP-TO-DATE
+> Task :quorum-bench:compileTestJava UP-TO-DATE
+> Task :quorum-bench:processTestResources NO-SOURCE
+> Task :quorum-bench:testClasses UP-TO-DATE
+> Task :quorum-bench:test UP-TO-DATE
+> Task :quorum-checker:compileTestJava UP-TO-DATE
+> Task :quorum-checker:processTestResources NO-SOURCE
+> Task :quorum-checker:testClasses UP-TO-DATE
+> Task :quorum-checker:test UP-TO-DATE
+> Task :quorum-client:compileTestJava UP-TO-DATE
+> Task :quorum-client:processTestResources NO-SOURCE
+> Task :quorum-client:testClasses UP-TO-DATE
+> Task :quorum-client:test UP-TO-DATE
+> Task :quorum-core:compileTestJava UP-TO-DATE
+> Task :quorum-core:processTestResources NO-SOURCE
+> Task :quorum-core:testClasses UP-TO-DATE
+> Task :quorum-core:verifyCoreClasspath
+> Task :quorum-core:test UP-TO-DATE
+> Task :quorum-integration:test UP-TO-DATE
+> Task :quorum-kv:compileTestJava UP-TO-DATE
+> Task :quorum-kv:processTestResources NO-SOURCE
+> Task :quorum-kv:testClasses UP-TO-DATE
+> Task :quorum-kv:test UP-TO-DATE
+> Task :quorum-lab:test UP-TO-DATE
+> Task :quorum-node:compileTestJava UP-TO-DATE
+> Task :quorum-node:processTestResources NO-SOURCE
+> Task :quorum-node:testClasses UP-TO-DATE
+> Task :quorum-node:test UP-TO-DATE
+> Task :quorum-simulator:compileTestJava UP-TO-DATE
+> Task :quorum-simulator:processTestResources UP-TO-DATE
+> Task :quorum-simulator:testClasses UP-TO-DATE
+> Task :quorum-simulator:test UP-TO-DATE
+> Task :quorum-storage:compileTestJava UP-TO-DATE
+> Task :quorum-storage:processTestResources NO-SOURCE
+> Task :quorum-storage:testClasses UP-TO-DATE
+> Task :quorum-storage:test UP-TO-DATE
+> Task :quorum-transport:extractIncludeTestProto UP-TO-DATE
+> Task :quorum-transport:extractTestProto UP-TO-DATE
+> Task :quorum-transport:generateTestProto NO-SOURCE
+> Task :quorum-transport:compileTestJava UP-TO-DATE
+> Task :quorum-transport:processTestProtoResources UP-TO-DATE
+> Task :quorum-transport:processTestResources NO-SOURCE
+> Task :quorum-transport:testClasses UP-TO-DATE
+> Task :quorum-transport:test UP-TO-DATE
+> Task :coreCoverageReport
+> Task :verifyCoreCoverage
+
+[Incubating] Problems report is available at: file:///home/amateru/quorumlab-lab/runs/run-QcQGGGuE/source/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 27s
+59 actionable tasks: 5 executed, 54 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.0/userguide/configuration_cache_enabling.html

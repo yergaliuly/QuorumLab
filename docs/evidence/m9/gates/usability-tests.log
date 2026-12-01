@@ -1,0 +1,14 @@
+
+> quorumlab-dashboard@1.0.0 test
+> vitest run --reporter=dot
+
+
+ RUN  v5.1.2 C:/Daniyar/MyProjects/MyOwn/QuorumLab/quorum-dashboard
+
+··················
+
+ Test Files  3 passed (3)
+      Tests  18 passed (18)
+   Start at  22:49:09
+   Duration  1.72s (environment 75%, tests 15%, import 6%, transform 3%)
+

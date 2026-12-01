@@ -20,4 +20,5 @@ include(
     "quorum-checker",
     "quorum-integration",
     "quorum-bench",
+    "quorum-lab",
 )

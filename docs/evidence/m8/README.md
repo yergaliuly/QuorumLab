@@ -1,6 +1,6 @@
 # M8: фактические свидетельства
 
-Локальные gates завершены1 декабря2026. Remote PR/main CI фиксируется отдельно после публикации. Исходное ТЗ не изменено.
+Локальные и remote gates завершены1 декабря2026. [PR12](https://github.com/yergaliuly/QuorumLab/pull/12) merged `e5b042e738b37c195d84243f3ebb517f32020819`; push46689009679/PR46689426062/main46690751485 success, Windows/Ubuntu и mandatory Docker/external/coverage steps пройдены. [Релиз v0.8.0](https://github.com/yergaliuly/QuorumLab/releases/tag/v0.8.0) опубликован; tag совпадает с merge. Архив210314328 bytes, SHA256 `f29b333f7227f58cd175f4e37db3c6f1c863dcbda74e7c08d910cf5a02fcce38` совпал локально и с GitHub asset digest. Исходное ТЗ не изменено.
 
 | Проверка | Фактический результат |
 |---|---|

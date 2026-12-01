@@ -1,0 +1,65 @@
+Source checkout: /mnt/c/Daniyar/MyProjects/MyOwn/QuorumLab
+Snapshot: /home/amateru/quorumlab-lab/runs/run-4fKUtwNJ/source
+Data directory: /home/amateru/quorumlab-lab/data
+Source HEAD: e5b042e738b37c195d84243f3ebb517f32020819
+
+Source working tree (empty means clean):
+ M .github/workflows/ci.yml
+ M README.md
+ M docs/ACCEPTANCE.md
+ M docs/EXECUTION_LEDGER.md
+ M docs/PROJECT_STATE.md
+ M docs/ROADMAP.md
+ M docs/evidence/m8/README.md
+ M docs/superpowers/plans/2026-12-01-m8-deep-validation.md
+ M quorum-dashboard/README.md
+ M scripts/test-wsl.sh
+ M settings.gradle.kts
+?? docs/ARCHITECTURE.md
+?? docs/CONSISTENCY.md
+?? docs/FAILURE_MODEL.md
+?? docs/SHOWCASE.md
+?? docs/adr/0011-local-showcase-and-evidence.md
+?? docs/superpowers/plans/2026-12-01-m9-showcase.md
+?? docs/superpowers/specs/2026-12-01-showcase-design.md
+?? quorum-dashboard/.prettierrc.json
+?? quorum-dashboard/index.html
+?? quorum-dashboard/package-lock.json
+?? quorum-dashboard/package.json
+?? quorum-dashboard/public/
+?? quorum-dashboard/src/
+?? quorum-dashboard/tsconfig.json
+?? quorum-dashboard/vite.config.ts
+?? quorum-lab/
+?? scripts/demo-wsl.sh
+?? scripts/render-demo-video.py
+?? scripts/setup-showcase-node.sh
+?? scripts/test-showcase.py
+?? scripts/test-showcase.sh
+
+Kernel:
+6.18.33.2-microsoft-standard-WSL2
+
+Distribution:
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04.1 LTS (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=resolute
+LOGO=ubuntu-logo
+
+Filesystem:
+TARGET SOURCE   FSTYPE OPTIONS
+/      /dev/sdd ext4   rw,relatime,discard,errors=remount-ro,data=ordered
+
+Java:
+openjdk version "21.0.13.0.3" 2026-10-24
+OpenJDK Runtime Environment (build 21.0.13.0.3+1-1-26.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 21.0.13.0.3+1-1-26.04.1-Ubuntu, mixed mode, sharing)

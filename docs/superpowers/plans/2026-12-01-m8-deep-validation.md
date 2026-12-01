@@ -69,4 +69,4 @@ Files: Gradle JaCoCo wiring/core report, relevant uncovered-transition tests, CI
 - [x] Revalidate/update M7 fixtures on changed production class fingerprint, verify exact trace semantics and preserve historical evidence. Run actual10000 if meaningful model behavior changed; otherwise keep prior campaign provenance distinct from new build.
 - [x] Audit every T01–T18 against executed positive/negative evidence. No known unresolved safety/linearizability violation; missing/INCONCLUSIVE gates stay open.
 - [x] Final clean Windows, fresh ext4, Docker faults, Porcupine, raw benchmark/coverage verification, actionlint/link/source review. Persist limitations and learning topics.
-- [ ] Commit/push coherent M8 PR, exact-head CI then merge/main CI. Continue M9 dashboard/demo/human reproduction; full project goal remains active.
+- [x] Commit/push coherent M8 PR, exact-head CI then merge/main CI. PR12 merged e5b042e, all three CI runs success; v0.8.0 evidence release published. Continue M9 dashboard/demo/human reproduction; full project goal remains active.

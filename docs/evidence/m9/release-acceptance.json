@@ -1,0 +1,294 @@
+{
+  "schema": 1,
+  "scope": "Executed v1.0.0 candidate T01-T18 in one fresh ext4 source; remote CI/nightly are separate gates",
+  "scenarios": [
+    {
+      "scenario": "T-01",
+      "snapshot": "run-QcQGGGuE",
+      "task": "test",
+      "suite": "RaftSimulationTest",
+      "sourceMethod": "electsOneStableLeaderAndHeartbeatsPreventFurtherTerms",
+      "selection": "method name",
+      "passedInvocations": [
+        "electsOneStableLeaderAndHeartbeatsPreventFurtherTerms()"
+      ]
+    },
+    {
+      "scenario": "T-02",
+      "snapshot": "run-QcQGGGuE",
+      "task": "test",
+      "suite": "RaftSimulationTest",
+      "sourceMethod": "splitSelfVotesResolveInLaterTermAfterNetworkHeals",
+      "selection": "method name",
+      "passedInvocations": [
+        "splitSelfVotesResolveInLaterTermAfterNetworkHeals()"
+      ]
+    },
+    {
+      "scenario": "T-03",
+      "snapshot": "run-QcQGGGuE",
+      "task": "test",
+      "suite": "ProcessClusterTest",
+      "sourceMethod": "threeJvmsKeepCommittedDataAcrossLeaderKillMajorityLossAndCompleteRestart",
+      "selection": "method name",
+      "passedInvocations": [
+        "threeJvmsKeepCommittedDataAcrossLeaderKillMajorityLossAndCompleteRestart()"
+      ]
+    },
+    {
+      "scenario": "T-04",
+      "snapshot": "run-QcQGGGuE",
+      "task": "dockerTest",
+      "suite": "NetworkFaultIntegrationTest",
+      "sourceMethod": "minorityCannotConfirmReadsOrWritesAndOldSuffixIsRepaired",
+      "selection": "method name",
+      "passedInvocations": [
+        "minorityCannotConfirmReadsOrWritesAndOldSuffixIsRepaired()"
+      ]
+    },
+    {
+      "scenario": "T-05",
+      "snapshot": "run-QcQGGGuE",
+      "task": "test",
+      "suite": "KvSimulationTest",
+      "sourceMethod": "twoUnavailableVotersCannotYieldSuccessfulMutationOrRead",
+      "selection": "method name",
+      "passedInvocations": [
+        "twoUnavailableVotersCannotYieldSuccessfulMutationOrRead()"
+      ]
+    },
+    {
+      "scenario": "T-06",
+      "snapshot": "run-QcQGGGuE",
+      "task": "test",
+      "suite": "ChaosRegressionTest",
+      "sourceMethod": "savedFullTraceReplaysExactlyOnThisBuild",
+      "selection": "whole passed suite; parameterized XML display names omit source method",
+      "passedInvocations": [
+        "[1] 0",
+        "[2] 1",
+        "[3] 2",
+        "[4] 3",
+        "[5] 4",
+        "[6] 5",
+        "[7] 6",
+        "[8] 7",
+        "[9] 8",
+        "[10] 9"
+      ],
+      "scope": "Saved seeds4/5 isolate the leader, wait for BUFFERED/FORCED before publication, crash, require UNKNOWN, restart/heal, then read. All ten exact replay invocations included below."
+    },
+    {
+      "scenario": "T-07",
+      "snapshot": "run-QcQGGGuE",
+      "task": "dockerTest",
+      "suite": "NetworkFaultIntegrationTest",
+      "sourceMethod": "minorityCannotConfirmReadsOrWritesAndOldSuffixIsRepaired",
+      "selection": "method name",
+      "passedInvocations": [
+        "minorityCannotConfirmReadsOrWritesAndOldSuffixIsRepaired()"
+      ]
+    },
+    {
+      "scenario": "T-08",
+      "snapshot": "run-QcQGGGuE",
+      "task": "test",
+      "suite": "ReplicationSimulationTest",
+      "sourceMethod": "figure8OldTermMajorityIsNotCommitAndCanBeReplaced",
+      "selection": "method name",
+      "passedInvocations": [
+        "figure8OldTermMajorityIsNotCommitAndCanBeReplaced()"
+      ]
+    },
+    {
+      "scenario": "T-09",
+      "snapshot": "run-QcQGGGuE",
+      "task": "dockerTest",
+      "suite": "NetworkFaultIntegrationTest",
+      "sourceMethod": "lostCasResponseAndLeaderCrashStillReturnOriginalCachedSuccess",
+      "selection": "method name",
+      "passedInvocations": [
+        "lostCasResponseAndLeaderCrashStillReturnOriginalCachedSuccess()"
+      ]
+    },
+    {
+      "scenario": "T-10",
+      "snapshot": "run-QcQGGGuE",
+      "task": "test",
+      "suite": "KvSimulationTest",
+      "sourceMethod": "lostCasMismatchResponseDoesNotExecuteCasAgain",
+      "selection": "method name",
+      "passedInvocations": [
+        "lostCasMismatchResponseDoesNotExecuteCasAgain()"
+      ]
+    },
+    {
+      "scenario": "T-11",
+      "snapshot": "run-QcQGGGuE",
+      "task": "dockerTest",
+      "suite": "NetworkFaultIntegrationTest",
+      "sourceMethod": "minorityCannotConfirmReadsOrWritesAndOldSuffixIsRepaired",
+      "selection": "method name",
+      "passedInvocations": [
+        "minorityCannotConfirmReadsOrWritesAndOldSuffixIsRepaired()"
+      ]
+    },
+    {
+      "scenario": "T-12",
+      "snapshot": "run-QcQGGGuE",
+      "task": "test",
+      "suite": "FileWalLinuxTest",
+      "sourceMethod": "truncatesUncheckpointedTailButFailsOnCorruptionOfLastDurableRecord",
+      "selection": "method name",
+      "passedInvocations": [
+        "truncatesUncheckpointedTailButFailsOnCorruptionOfLastDurableRecord()"
+      ]
+    },
+    {
+      "scenario": "T-13",
+      "snapshot": "run-QcQGGGuE",
+      "task": "test",
+      "suite": "FileWalTest",
+      "sourceMethod": "corruptionAnywhereInDurablePrefixFailsClosed",
+      "selection": "whole passed suite; parameterized XML display names omit source method",
+      "passedInvocations": [
+        "[1] write:wal-0000000000000001.log, false",
+        "[2] write:wal-0000000000000001.log, true",
+        "[3] force:wal-0000000000000001.log, false",
+        "[4] force:wal-0000000000000001.log, true",
+        "[5] write:checkpoint.tmp, false",
+        "[6] write:checkpoint.tmp, true",
+        "[7] force:checkpoint.tmp, false",
+        "[8] force:checkpoint.tmp, true",
+        "[9] rename, false",
+        "[10] rename, true",
+        "[11] directoryForce, false",
+        "[12] directoryForce, true",
+        "[1] 1",
+        "[2] 9",
+        "[3] 27",
+        "[4] 60",
+        "loopsOverShortWritesAndShortReads()",
+        "rejectsInvalidBatchBeforeAnyIoAndWriterRemainsUsable()",
+        "completeUncheckpointedRecordAndStaleTempAreNotReplayed()",
+        "missingByteInsideCheckpointIsCorruptionNotDiscardableTail()",
+        "[1] missingCheckpoint",
+        "[2] missingSegment",
+        "[3] badCheckpoint",
+        "[4] wrongSegment",
+        "[5] futureOffset",
+        "[6] midRecord",
+        "[7] negativeLength",
+        "[8] oversizedLength",
+        "[9] invalidHistory",
+        "zeroProgressWriteFailsWithoutHanging()",
+        "initializationFailureReleasesLockAndDoesNotInventAnEmptyStore()",
+        "publishesStateOnlyAfterAllDurabilityBarriers()",
+        "[1] 26",
+        "[2] 40",
+        "[3] -1",
+        "zeroProgressReadFailsAndReleasesResources()",
+        "renameMaySurviveWithoutAcknowledgementAndRecoveryMakesItDurable()",
+        "closedHandleRejectsFurtherUse()",
+        "persistsWholeBatchAndRecoversAfterLossOfVolatileState()",
+        "excludesSecondWriterAndNeverReinitializesExistingStore()"
+      ]
+    },
+    {
+      "scenario": "T-14",
+      "snapshot": "run-QcQGGGuE",
+      "task": "test",
+      "suite": "SnapshotCrashTest",
+      "sourceMethod": "processHaltDuring",
+      "selection": "whole passed suite; parameterized XML display names omit source method",
+      "passedInvocations": [
+        "[1] SNAPSHOT_RENAMED",
+        "[2] SNAPSHOT_DIRECTORY_FORCED",
+        "[3] WAL_PREPARED",
+        "[4] MANIFEST_WRITTEN",
+        "[5] MANIFEST_FORCED",
+        "[6] MANIFEST_RENAMED",
+        "[7] MANIFEST_DIRECTORY_FORCED",
+        "[8] OLD_GENERATION_CLOSED",
+        "[9] CLEANUP_FINISHED",
+        "[1] SNAPSHOT_WRITTEN",
+        "[2] SNAPSHOT_FORCED",
+        "[3] SNAPSHOT_RENAMED",
+        "[4] SNAPSHOT_DIRECTORY_FORCED",
+        "[5] WAL_PREPARED",
+        "[6] MANIFEST_WRITTEN",
+        "[7] MANIFEST_FORCED",
+        "[8] MANIFEST_RENAMED",
+        "[9] MANIFEST_DIRECTORY_FORCED",
+        "[10] OLD_GENERATION_CLOSED",
+        "[11] CLEANUP_FINISHED",
+        "failedSameJvmOpenerCannotReleaseCrossProcessLockAcrossRotation()",
+        "[1] SNAPSHOT_WRITTEN",
+        "[2] SNAPSHOT_FORCED",
+        "[3] SNAPSHOT_RENAMED",
+        "[4] SNAPSHOT_DIRECTORY_FORCED",
+        "[5] WAL_PREPARED",
+        "[6] MANIFEST_WRITTEN",
+        "[7] MANIFEST_FORCED",
+        "[8] MANIFEST_RENAMED",
+        "[9] MANIFEST_DIRECTORY_FORCED",
+        "[10] OLD_GENERATION_CLOSED",
+        "[11] CLEANUP_FINISHED"
+      ]
+    },
+    {
+      "scenario": "T-15",
+      "snapshot": "run-QcQGGGuE",
+      "task": "dockerTest",
+      "suite": "NetworkFaultIntegrationTest",
+      "sourceMethod": "directedLossAndDelayRecoverThenLaggingNodeInstallsSnapshotAndAllRestart",
+      "selection": "method name",
+      "passedInvocations": [
+        "directedLossAndDelayRecoverThenLaggingNodeInstallsSnapshotAndAllRestart()"
+      ]
+    },
+    {
+      "scenario": "T-16",
+      "snapshot": "run-QcQGGGuE",
+      "task": "test",
+      "suite": "ChaosRegressionTest",
+      "sourceMethod": "savedFullTraceReplaysExactlyOnThisBuild",
+      "selection": "whole passed suite; parameterized XML display names omit source method",
+      "passedInvocations": [
+        "[1] 0",
+        "[2] 1",
+        "[3] 2",
+        "[4] 3",
+        "[5] 4",
+        "[6] 5",
+        "[7] 6",
+        "[8] 7",
+        "[9] 8",
+        "[10] 9"
+      ]
+    },
+    {
+      "scenario": "T-17",
+      "snapshot": "run-QcQGGGuE",
+      "task": "dockerTest",
+      "suite": "DiskFullIntegrationTest",
+      "sourceMethod": "realEnospcFailsClosedAndHealthyMajorityContinues",
+      "selection": "method name",
+      "passedInvocations": [
+        "realEnospcFailsClosedAndHealthyMajorityContinues()"
+      ],
+      "scope": "Actual2MiBtmpfs ENOSPC error handling; no tmpfs durability claim."
+    },
+    {
+      "scenario": "T-18",
+      "snapshot": "run-QcQGGGuE",
+      "task": "test",
+      "suite": "ProcessClusterTest",
+      "sourceMethod": "threeJvmsKeepCommittedDataAcrossLeaderKillMajorityLossAndCompleteRestart",
+      "selection": "method name",
+      "passedInvocations": [
+        "threeJvmsKeepCommittedDataAcrossLeaderKillMajorityLossAndCompleteRestart()"
+      ]
+    }
+  ]
+}
