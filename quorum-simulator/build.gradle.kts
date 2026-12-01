@@ -4,4 +4,5 @@ dependencies {
     "api"(project(":quorum-core"))
     "api"(project(":quorum-client"))
     "api"(project(":quorum-checker"))
+    "implementation"(project(":quorum-storage")) // Pure snapshot codec; simulated storage performs no filesystem I/O.
 }

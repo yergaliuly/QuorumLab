@@ -1,6 +1,7 @@
 package io.github.yergaliuly.quorumlab.node;
 
 import io.github.yergaliuly.quorumlab.storage.wal.FileWal;
+import io.github.yergaliuly.quorumlab.storage.snapshot.SnapshotStore;
 import java.io.*;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
@@ -10,26 +11,23 @@ import static java.nio.file.StandardOpenOption.*;
 
 /** Exclusive WAL ownership plus a forced monotonic process incarnation, before any network activity. */
 public final class NodeData implements AutoCloseable {
-    private final FileWal wal;
+    private final SnapshotStore store;
     private final long incarnation;
-    private NodeData(FileWal wal,long incarnation) { this.wal=wal;this.incarnation=incarnation; }
-    public FileWal wal() { return wal; }
+    private NodeData(SnapshotStore store,long incarnation) { this.store=store;this.incarnation=incarnation; }
+    public FileWal wal() { return store.wal(); }
+    public SnapshotStore store() { return store; }
     public long incarnation() { return incarnation; }
     public static NodeData open(NodeConfig config) throws IOException {
         var root=config.dataDir(); createDirectoriesDurably(root);
-        var path=root.resolve("wal"); var identity=root.resolve("identity");
-        if(Files.exists(identity,LinkOption.NOFOLLOW_LINKS) && !Files.isDirectory(path)) throw new IOException("Identity exists without WAL");
-        boolean fresh=!Files.exists(path,LinkOption.NOFOLLOW_LINKS);
-        if(fresh) { Files.createDirectory(path); forceDirectory(root); }
-        FileWal wal=fresh?FileWal.create(path):FileWal.open(path);
+        var identity=root.resolve("identity");var store=SnapshotStore.open(root);
         try {
             long previous=0;
             if(Files.exists(identity,LinkOption.NOFOLLOW_LINKS)) previous=read(identity,config);
-            else if(wal.state().hardState().currentTerm()!=0 || !wal.state().entries().isEmpty()) throw new IOException("Missing identity for existing Raft history");
+            else if(store.state().hardState().currentTerm()!=0 || store.state().lastLogIndex()!=0) throw new IOException("Missing identity for existing Raft history");
             long incarnation=Math.incrementExact(previous); write(root,config,incarnation);
-            return new NodeData(wal,incarnation);
+            return new NodeData(store,incarnation);
         } catch(IOException | RuntimeException failure) {
-            try { wal.close(); } catch(IOException close) { failure.addSuppressed(close); }
+            try { store.close(); } catch(IOException close) { failure.addSuppressed(close); }
             throw failure;
         }
     }
@@ -69,5 +67,5 @@ public final class NodeData implements AutoCloseable {
         forceDirectory(path);forceDirectory(parent);
     }
     private static void forceDirectory(Path path) throws IOException { try(var f=FileChannel.open(path,READ)){f.force(true);} }
-    @Override public void close() throws IOException { wal.close(); }
+    @Override public void close() throws IOException { store.close(); }
 }

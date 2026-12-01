@@ -6,6 +6,19 @@ import java.util.Optional;
 
 /** Descriptions of work for adapters, never I/O executed by the core itself. */
 public sealed interface Effect {
+    record CreateSnapshot(OperationId id,LogPosition included) implements Effect {
+        public CreateSnapshot {Objects.requireNonNull(id);Objects.requireNonNull(included);if(included.index()==0)throw new IllegalArgumentException("Empty snapshot boundary");}
+    }
+    record ReadSnapshotChunk(OperationId id,SnapshotMetadata metadata,long offset) implements Effect {
+        public ReadSnapshotChunk {Objects.requireNonNull(id);Objects.requireNonNull(metadata);if(offset<0 || offset>=metadata.length())throw new IllegalArgumentException("Invalid read offset");}
+    }
+    record StageSnapshotChunk(OperationId id,SnapshotChunk chunk) implements Effect {
+        public StageSnapshotChunk {Objects.requireNonNull(id);Objects.requireNonNull(chunk);}
+    }
+    /** Completion requires BOTH durable publication and application-image restoration. */
+    record InstallSnapshot(OperationId id,RaftState state) implements Effect {
+        public InstallSnapshot {Objects.requireNonNull(id);Objects.requireNonNull(state);if(state.snapshot().isEmpty() || state.hardState().commitIndex()!=state.base().index())throw new IllegalArgumentException("Invalid installation boundary");}
+    }
     record PersistBatch(OperationId id, HardState state, long truncateFromIndex, List<LogEntry> entries) implements Effect {
         public PersistBatch(OperationId id, HardState state) { this(id,state,0,List.of()); }
         public PersistBatch {

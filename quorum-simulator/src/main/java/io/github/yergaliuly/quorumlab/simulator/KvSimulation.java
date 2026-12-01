@@ -6,13 +6,15 @@ import io.github.yergaliuly.quorumlab.client.*;
 import io.github.yergaliuly.quorumlab.checker.HistoryOperation;
 import java.util.*;
 import java.util.function.Consumer;
+import java.io.*;
+import io.github.yergaliuly.quorumlab.storage.snapshot.SnapshotFormat;
 
 /** Client-facing deterministic test runtime. Responses require matching committed entry and apply completion. */
 public final class KvSimulation {
     public record Ticket(long id,long invokedAt,NodeId node,long incarnation,KvCommand command,
                          Optional<LogPosition> position,Optional<ClientReply.Retry> rejection) { }
     private static final class Application {
-        final KvStateMachine state;
+        KvStateMachine state;
         final Map<Long,KvResult> results=new HashMap<>();
         Application(int sessions) { state=new KvStateMachine(sessions); }
     }
@@ -32,7 +34,15 @@ public final class KvSimulation {
     public List<HistoryOperation> history() { return List.copyOf(history); }
     private Consumer<LogEntry> newApplication(NodeId node) {
         var app=new Application(maxSessions); applications.put(node,app);
-        return entry->app.state.apply(entry).ifPresent(result->app.results.put(entry.index(),result));
+        return new SnapshotApplication() {
+            @Override public void accept(LogEntry entry){app.state.apply(entry).ifPresent(result->app.results.put(entry.index(),result));}
+            @Override public byte[] capture(LogPosition boundary)throws IOException {
+                var bytes=new ByteArrayOutputStream();SnapshotFormat.write(bytes,boundary,app.state.image());return bytes.toByteArray();
+            }
+            @Override public void restore(byte[] bytes)throws IOException {
+                app.state=new KvStateMachine(maxSessions,SnapshotFormat.read(new ByteArrayInputStream(bytes)).image());app.results.clear();
+            }
+        };
     }
     public Ticket submit(NodeId node,KvCommand command) {
         byte[] bytes=CommandCodec.encode(command); var status=raft.status(node);
@@ -74,7 +84,8 @@ public final class KvSimulation {
         if(entry.term()!=position.term() || !Arrays.equals(entry.command(),CommandCodec.encode(ticket.command()))) {
             return retry(ClientReply.Reason.OUTCOME_UNKNOWN,status);
         }
-        return new ClientReply.Completed(Objects.requireNonNull(applications.get(ticket.node()).results.get(position.index()),"applied result"));
+        var result=applications.get(ticket.node()).results.get(position.index());
+        return result==null?retry(ClientReply.Reason.OUTCOME_UNKNOWN,status):new ClientReply.Completed(result);
     }
     private static ClientReply.Retry retry(ClientReply.Reason reason,RaftNode.Status status) {
         return new ClientReply.Retry(reason,status.leader().map(NodeId::value));

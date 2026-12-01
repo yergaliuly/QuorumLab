@@ -4,6 +4,8 @@ import io.github.yergaliuly.quorumlab.core.*;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.io.*;
+import io.github.yergaliuly.quorumlab.storage.snapshot.*;
 
 /** Three-node deterministic lab with independent durable-log and applied-prefix safety checks. */
 public final class RaftSimulation {
@@ -24,6 +26,7 @@ public final class RaftSimulation {
         record Rpc(NodeId from, RaftRpc message) implements Delivery { }
         record Write(long incarnation, Effect.PersistBatch request) implements Delivery { }
         record Apply(long incarnation, Effect.ApplyCommittedEntries request) implements Delivery { }
+        record Snapshot(long incarnation,Effect effect) implements Delivery {}
     }
     private record Link(NodeId from, NodeId to) { }
     private record RequestKey(NodeId leader,OperationId id) { }
@@ -38,6 +41,10 @@ public final class RaftSimulation {
         Consumer<LogEntry> application;
         Effect.PersistBatch pending;
         DiskFailure nextFailure = DiskFailure.NONE;
+        SnapshotData snapshot;
+        SnapshotMetadata incomingMetadata;
+        ByteArrayOutputStream incoming=new ByteArrayOutputStream();
+        boolean incomingComplete;
         Node(NodeId id) { this.id = id; }
     }
 
@@ -52,6 +59,10 @@ public final class RaftSimulation {
     private final Map<Long,LogEntry> committed=new TreeMap<>();
     private final Map<Long,LogEntry> appliedHistory=new TreeMap<>();
     private final Map<RequestKey,RaftRpc.AppendEntries> requests=new HashMap<>();
+    private final Map<RequestKey,RaftRpc.InstallSnapshot> snapshotRequests=new HashMap<>();
+    // Complete histories below are test oracles only. Restore uses transferred bytes through the application codec.
+    private record SnapshotData(SnapshotMetadata metadata,byte[] bytes,List<LogEntry> oraclePrefix) {}
+    private final Map<String,List<LogEntry>> snapshotOracles=new HashMap<>();
     private final int maxAppendEntries;
     private final Function<NodeId,Consumer<LogEntry>> applicationFactory;
 
@@ -77,6 +88,7 @@ public final class RaftSimulation {
         log(null, "seed=" + seed + " timing=" + timing);
         for (NodeId id : this.voters) {
             var node=new Node(id); node.durable=recovered.getOrDefault(id,RaftState.initial()); nodes.put(id,node);
+            if(node.durable.snapshot().isPresent())throw new IllegalArgumentException("Bootstrap snapshot bytes required; create/restart snapshots through this lab");
             rememberCommitted(node.durable.hardState().commitIndex(),node.durable.log());
         }
         for (Node node : nodes.values()) boot(node);
@@ -89,6 +101,10 @@ public final class RaftSimulation {
         log(node.id, "delivery=" + event.payload());
         if (!node.running) { log(node.id, "drop: crashed"); return true; }
         switch (event.payload()) {
+            case Delivery.Snapshot operation -> {
+                if(operation.incarnation()==node.incarnation)performSnapshot(node,operation.effect());
+                else log(node.id,"drop: old snapshot operation");
+            }
             case Delivery.Input input -> {
                 if (input.incarnation() == node.incarnation) deliver(node, input.event());
                 else log(node.id, "drop: old incarnation");
@@ -113,7 +129,7 @@ public final class RaftSimulation {
                 if(apply.incarnation()!=node.incarnation) { log(node.id,"drop: old apply"); break; }
                 for(LogEntry entry:apply.request().entries()) {
                     if(entry.index()!=node.applied.size()+1L || entry.index()>node.durable.hardState().commitIndex()
-                            || !entry.equals(node.durable.log().get(Math.toIntExact(entry.index()-1)))) {
+                            || !entry.equals(node.durable.entryAt(entry.index()))) {
                         throw new AssertionError("Apply before durable commit or out of order at "+node.id);
                     }
                     LogEntry previous=appliedHistory.putIfAbsent(entry.index(),entry);
@@ -137,6 +153,8 @@ public final class RaftSimulation {
     public long nowNanos() { return scheduler.nowNanos(); }
     public HardState durableState(NodeId id) { return node(id).durable.hardState(); }
     public List<LogEntry> durableLog(NodeId id) { return node(id).durable.log(); }
+    public Optional<SnapshotMetadata> snapshot(NodeId id){return node(id).durable.snapshot();}
+    public long stagedBytes(NodeId id){return node(id).incoming.size();}
     public List<LogEntry> applied(NodeId id) { return List.copyOf(node(id).applied); }
     public Optional<LogPosition> propose(NodeId id,byte[] command) {
         Node node=node(id); if(!node.running)throw new IllegalStateException("Node crashed");
@@ -201,6 +219,11 @@ public final class RaftSimulation {
         var config = new RaftConfig(node.id, voters, node.incarnation, timing.minElectionNanos(), timing.maxElectionNanos(), timing.heartbeatNanos(),maxAppendEntries);
         node.core = new RaftNode(config, node.durable, new SeededRandomSource(seed)); node.applied.clear();
         node.application=Objects.requireNonNull(applicationFactory.apply(node.id),"application");
+        node.incomingMetadata=null;node.incoming.reset();node.incomingComplete=false;
+        if(node.snapshot!=null) {
+            try {((SnapshotApplication)node.application).restore(node.snapshot.bytes());node.applied.addAll(node.snapshot.oraclePrefix());}
+            catch(IOException failure){throw new IllegalStateException("Invalid durable snapshot",failure);}
+        }
         log(node.id, "boot incarnation=" + node.incarnation + " randomSeed=" + seed + " recovered=" + node.durable);
         deliver(node, new RaftEvent.Start());
     }
@@ -210,6 +233,10 @@ public final class RaftSimulation {
         for (Effect effect : effects) {
             log(node.id, "effect=" + effect);
             switch (effect) {
+                case Effect.CreateSnapshot operation -> scheduleSnapshot(node,operation);
+                case Effect.ReadSnapshotChunk operation -> scheduleSnapshot(node,operation);
+                case Effect.StageSnapshotChunk operation -> scheduleSnapshot(node,operation);
+                case Effect.InstallSnapshot operation -> scheduleSnapshot(node,operation);
                 case Effect.ScheduleTimer timer -> scheduler.scheduleAfter(timer.delayNanos(), node.id,
                         new Delivery.Input(node.incarnation, new RaftEvent.TimerFired(timer.id(), timer.kind())));
                 case Effect.PersistBatch persist -> {
@@ -243,6 +270,8 @@ public final class RaftSimulation {
         NodeId requiredVote = switch (send.rpc()) {
             case RaftRpc.RequestVote ignored -> node.id;
             case RaftRpc.AppendEntries ignored -> node.id;
+            case RaftRpc.InstallSnapshot ignored -> node.id;
+            case RaftRpc.SnapshotResponse ignored -> null;
             case RaftRpc.AppendResponse ignored -> null;
             case RaftRpc.VoteResponse response -> response.granted() ? send.to() : null;
         };
@@ -260,14 +289,26 @@ public final class RaftSimulation {
             if(request==null || response.matchIndex()!=request.lastIndex())throw new AssertionError("Uncorrelated append success");
             checkPrefix(node,request);
         }
+        if(send.rpc() instanceof RaftRpc.InstallSnapshot request) {
+            if(!node.durable.snapshot().equals(Optional.of(request.chunk().metadata())))throw new AssertionError("Transfer before durable snapshot");
+            var previous=snapshotRequests.putIfAbsent(new RequestKey(node.id,request.requestId()),request);
+            if(previous!=null && !previous.equals(request))throw new AssertionError("Reused snapshot RPC id");
+        }
+        if(send.rpc() instanceof RaftRpc.SnapshotResponse response && response.installed()) {
+            var request=snapshotRequests.get(new RequestKey(send.to(),response.requestId()));
+            if(request==null)throw new AssertionError("Uncorrelated snapshot acknowledgement");
+            var included=request.chunk().metadata().lastIncluded();
+            if(node.durable.hardState().commitIndex()<included.index() || node.applied.size()<included.index()
+                    || node.applied.get(Math.toIntExact(included.index()-1)).term()!=included.term())throw new AssertionError("Snapshot acknowledgement before durable restore");
+        }
     }
 
     private void checkPrefix(Node node,RaftRpc.AppendEntries request) {
-        if(request.lastIndex()>node.durable.log().size() || (request.prevLogIndex()>0
-                && node.durable.log().get(Math.toIntExact(request.prevLogIndex()-1)).term()!=request.prevLogTerm())) {
+        if(request.lastIndex()>node.durable.lastLogIndex() || request.prevLogIndex()<node.durable.base().index()
+                || node.durable.termAt(request.prevLogIndex())!=request.prevLogTerm()) {
             throw new AssertionError("Append before durable prefix at "+node.id);
         }
-        for(LogEntry entry:request.entries())if(!entry.equals(node.durable.log().get(Math.toIntExact(entry.index()-1)))) {
+        for(LogEntry entry:request.entries())if(!entry.equals(node.durable.entryAt(entry.index()))) {
             throw new AssertionError("Append before durable entry at "+node.id);
         }
     }
@@ -280,12 +321,12 @@ public final class RaftSimulation {
         }
         var entries=new ArrayList<>(node.durable.log());
         if(batch.truncateFromIndex()>0) {
-            if(batch.truncateFromIndex()<=before.commitIndex() || batch.truncateFromIndex()>entries.size()+1L) {
+            if(batch.truncateFromIndex()<=before.commitIndex() || batch.truncateFromIndex()>node.durable.lastLogIndex()+1) {
                 throw new AssertionError("Invalid durable truncate");
             }
-            entries.subList(Math.toIntExact(batch.truncateFromIndex()-1),entries.size()).clear();
+            entries.subList(Math.toIntExact(batch.truncateFromIndex()-node.durable.base().index()-1),entries.size()).clear();
         }
-        entries.addAll(batch.entries()); node.durable=new RaftState(state,entries); log(node.id,"durable="+node.durable);
+        entries.addAll(batch.entries()); node.durable=new RaftState(state,entries,node.durable.snapshot()); log(node.id,"durable="+node.durable);
     }
 
     private void checkSafety() {
@@ -302,14 +343,15 @@ public final class RaftSimulation {
                 throw new AssertionError("Two leaders in term " + status.hardState().currentTerm() + ": " + previous + ", " + node.id);
             }
             if(previous==null)for(var entry:committed.entrySet()) {
-                if(entry.getKey()>node.core.log().size() || !entry.getValue().equals(node.core.log().get(Math.toIntExact(entry.getKey()-1)))) {
+                var full=fullCoreLog(node);
+                if(entry.getKey()>full.size() || !entry.getValue().equals(full.get(Math.toIntExact(entry.getKey()-1)))) {
                     throw new AssertionError("Leader completeness violated at "+node.id);
                 }
             }
         }
         var all=nodes.values().stream().filter(n->n.core!=null).toList();
         for(int a=0;a<all.size();a++)for(int b=a+1;b<all.size();b++) {
-            var left=all.get(a).core.log(); var right=all.get(b).core.log(); boolean equalPrefix=true;
+            var left=fullCoreLog(all.get(a)); var right=fullCoreLog(all.get(b)); boolean equalPrefix=true;
             for(int i=0;i<Math.min(left.size(),right.size());i++) {
                 equalPrefix &= left.get(i).equals(right.get(i));
                 if(left.get(i).term()==right.get(i).term() && !equalPrefix)throw new AssertionError("Log matching violated at index "+(i+1));
@@ -317,10 +359,82 @@ public final class RaftSimulation {
         }
     }
     private void rememberCommitted(long commit,List<LogEntry> entries) {
-        for(int i=0;i<commit;i++) {
-            var entry=entries.get(i); var previous=committed.putIfAbsent(entry.index(),entry);
+        for(var entry:entries) {
+            if(entry.index()>commit)break;var previous=committed.putIfAbsent(entry.index(),entry);
             if(previous!=null && !previous.equals(entry))throw new AssertionError("Committed prefix changed at "+entry.index());
         }
+    }
+    private List<LogEntry> fullCoreLog(Node node) {
+        long base=node.core.durableState().base().index();if(base==0)return node.core.log();
+        var full=new ArrayList<>(node.snapshot.oraclePrefix().subList(0,Math.toIntExact(base)));full.addAll(node.core.log());return full;
+    }
+    private void scheduleSnapshot(Node node,Effect effect) {
+        scheduler.scheduleAfter(timing.writeDelayNanos(),node.id,new Delivery.Snapshot(node.incarnation,effect));
+    }
+    private void performSnapshot(Node node,Effect effect) {
+        OperationId id=switch(effect) {
+            case Effect.CreateSnapshot e -> e.id();case Effect.ReadSnapshotChunk e -> e.id();case Effect.StageSnapshotChunk e -> e.id();case Effect.InstallSnapshot e -> e.id();
+            default -> throw new AssertionError("Not a snapshot effect");
+        };
+        boolean publication=effect instanceof Effect.CreateSnapshot || effect instanceof Effect.InstallSnapshot;
+        var failure=publication?node.nextFailure:DiskFailure.NONE;if(publication)node.nextFailure=DiskFailure.NONE;
+        RaftEvent completion;
+        try {
+            if(failure==DiskFailure.BEFORE_WRITE)throw new IOException("Injected before snapshot publication");
+            completion=switch(effect) {
+                case Effect.CreateSnapshot save -> {
+                    if(!(node.application instanceof SnapshotApplication application))throw new IllegalStateException("Snapshot-capable application required");
+                    byte[] bytes=application.capture(save.included());var metadata=SnapshotFormat.read(new ByteArrayInputStream(bytes)).metadata();
+                    if(!metadata.lastIncluded().equals(save.included()))throw new AssertionError("Wrong captured boundary");
+                    var prefix=List.copyOf(node.applied);snapshotOracles.put(metadata.sha256(),prefix);
+                    node.snapshot=new SnapshotData(metadata,bytes,prefix);
+                    node.durable=new RaftState(node.durable.hardState(),node.durable.log().stream().filter(e->e.index()>save.included().index()).toList(),Optional.of(metadata));
+                    yield new RaftEvent.SnapshotCreated(save.id(),metadata);
+                }
+                case Effect.ReadSnapshotChunk read -> {
+                    if(node.snapshot==null || !node.snapshot.metadata().equals(read.metadata()))throw new IOException("Snapshot generation changed");
+                    byte[] bytes=Arrays.copyOfRange(node.snapshot.bytes(),Math.toIntExact(read.offset()),(int)Math.min(read.offset()+SnapshotMetadata.MAX_CHUNK_BYTES,read.metadata().length()));
+                    yield new RaftEvent.SnapshotChunkRead(read.id(),SnapshotChunk.of(read.metadata(),read.offset(),bytes));
+                }
+                case Effect.StageSnapshotChunk stage -> stage(node,stage);
+                case Effect.InstallSnapshot install -> {
+                    var metadata=install.state().snapshot().orElseThrow();
+                    if(!metadata.equals(node.incomingMetadata) || !node.incomingComplete)throw new IOException("Incomplete transfer");
+                    byte[] bytes=node.incoming.toByteArray();var prefix=Objects.requireNonNull(snapshotOracles.get(metadata.sha256()),"Missing snapshot oracle");
+                    node.snapshot=new SnapshotData(metadata,bytes,prefix);node.durable=install.state();
+                    ((SnapshotApplication)node.application).restore(bytes);node.applied.clear();node.applied.addAll(prefix);
+                    rememberCommitted(metadata.lastIncluded().index(),prefix);for(var entry:prefix) {
+                        var prior=appliedHistory.putIfAbsent(entry.index(),entry);if(prior!=null && !prior.equals(entry))throw new AssertionError("Installed prefix violates state-machine safety");
+                    }
+                    node.incoming.reset();node.incomingMetadata=null;node.incomingComplete=false;yield new RaftEvent.SnapshotInstalled(install.id());
+                }
+                default -> throw new AssertionError("Not a snapshot effect");
+            };
+            if(failure==DiskFailure.AFTER_WRITE)throw new IOException("Injected after snapshot publication");
+        } catch(IOException invalid){completion=new RaftEvent.SnapshotFailed(id,invalid.toString());}
+        scheduler.scheduleAfter(timing.completionDelayNanos(),node.id,new Delivery.Input(node.incarnation,completion));
+    }
+    private RaftEvent.SnapshotChunkStaged stage(Node node,Effect.StageSnapshotChunk stage)throws IOException {
+        var chunk=stage.chunk();
+        if(!chunk.metadata().equals(node.incomingMetadata)) {
+            if(chunk.offset()!=0)return new RaftEvent.SnapshotChunkStaged(stage.id(),false,0,false);
+            node.incoming.reset();node.incomingMetadata=chunk.metadata();node.incomingComplete=false;
+        }
+        byte[] bytes=chunk.bytes();
+        if(chunk.offset()<node.incoming.size()) {
+            if(chunk.endOffset()>node.incoming.size())return new RaftEvent.SnapshotChunkStaged(stage.id(),false,node.incoming.size(),false);
+            if(!Arrays.equals(bytes,Arrays.copyOfRange(node.incoming.toByteArray(),(int)chunk.offset(),(int)chunk.endOffset()))) {
+                node.incoming.reset();node.incomingMetadata=null;node.incomingComplete=false;return new RaftEvent.SnapshotChunkStaged(stage.id(),false,0,false);
+            }
+        } else if(chunk.offset()!=node.incoming.size())return new RaftEvent.SnapshotChunkStaged(stage.id(),false,node.incoming.size(),false);
+        else node.incoming.write(bytes);
+        if(node.incoming.size()==chunk.metadata().length()) {
+            try {
+                var actual=SnapshotFormat.read(new ByteArrayInputStream(node.incoming.toByteArray()));
+                if(!actual.metadata().equals(chunk.metadata()))throw new SnapshotFormatException("Snapshot digest mismatch");node.incomingComplete=true;
+            } catch(SnapshotFormatException invalid){node.incoming.reset();node.incomingMetadata=null;node.incomingComplete=false;return new RaftEvent.SnapshotChunkStaged(stage.id(),false,0,false);}
+        }
+        return new RaftEvent.SnapshotChunkStaged(stage.id(),true,node.incoming.size(),node.incomingComplete);
     }
 
     private Node node(NodeId id) {

@@ -145,6 +145,10 @@ class ReplicationWalIntegrationTest {
                     case Effect.ScheduleTimer timer -> { if(timer.kind()==TimerKind.ELECTION)elections.put(input.node(),timer); }
                     case Effect.ProposalQueued ignored -> { }
                     case Effect.ProposalRejected rejected -> fail("Rejected proposal: "+rejected);
+                    case Effect.CreateSnapshot unexpected -> fail("Snapshot requested in WAL-only harness: "+unexpected);
+                    case Effect.ReadSnapshotChunk unexpected -> fail("Snapshot requested in WAL-only harness: "+unexpected);
+                    case Effect.StageSnapshotChunk unexpected -> fail("Snapshot requested in WAL-only harness: "+unexpected);
+                    case Effect.InstallSnapshot unexpected -> fail("Snapshot requested in WAL-only harness: "+unexpected);
                 }
             }
         }

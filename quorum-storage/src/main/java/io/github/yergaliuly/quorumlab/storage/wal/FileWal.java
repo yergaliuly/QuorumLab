@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import io.github.yergaliuly.quorumlab.core.LogPosition;
 
 /**
  * Serialized, synchronous single-segment WAL. Success means WAL + checkpoint + directory were forced.
@@ -38,11 +39,18 @@ public final class FileWal implements AutoCloseable {
 
     /** Explicit initialization. Never overwrites or repairs an existing/incompletely initialized store. */
     public static FileWal create(Path directory) throws IOException { return create(new NioWalIo(directory), UUID.randomUUID()); }
+    /** Nonzero boundary must come from a validated, durable external snapshot manifest. */
+    public static FileWal create(Path directory,LogPosition base) throws IOException { return create(new NioWalIo(directory),UUID.randomUUID(),base); }
     /** Recovery requires existing valid metadata; a missing store is never interpreted as empty. */
     public static FileWal open(Path directory) throws IOException { return open(new NioWalIo(directory)); }
+    public static FileWal open(Path directory,LogPosition base) throws IOException { return open(new NioWalIo(directory),base); }
 
     static FileWal create(WalIo io, UUID id) throws IOException {
+        return create(io,id,LogPosition.empty());
+    }
+    private static FileWal create(WalIo io, UUID id,LogPosition base) throws IOException {
         Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(base,"base");
         var lock = io.lock();
         WalIo.Handle segment = null;
         try {
@@ -54,13 +62,17 @@ public final class FileWal implements AutoCloseable {
             segment.force();
             var checkpoint = new WalMetadata.Checkpoint(id, 0, WalMetadata.HEADER_BYTES);
             publishCheckpoint(io, checkpoint);
-            return new FileWal(io, lock, segment, checkpoint, WalState.initial());
+            return new FileWal(io, lock, segment, checkpoint, WalState.initial(base));
         } catch (IOException | RuntimeException | Error failure) {
             closeAfterFailure(segment, failure); closeAfterFailure(lock, failure); throw failure;
         }
     }
 
     static FileWal open(WalIo io) throws IOException {
+        return open(io,LogPosition.empty());
+    }
+    private static FileWal open(WalIo io,LogPosition base) throws IOException {
+        Objects.requireNonNull(base,"base");
         var lock = io.lock();
         WalIo.Handle segment = null;
         try {
@@ -73,7 +85,7 @@ public final class FileWal implements AutoCloseable {
             if (segment.size() < checkpoint.offset()) throw new WalRecoveryException("WAL shorter than checkpoint offset " + checkpoint.offset());
             UUID id = WalMetadata.readHeader(readBytes(segment, 0, WalMetadata.HEADER_BYTES));
             if (!id.equals(checkpoint.segmentId())) throw new WalRecoveryException("Checkpoint belongs to a different WAL segment");
-            WalState state = replay(segment, checkpoint.offset());
+            WalState state = replay(segment, checkpoint.offset(),base);
             // Do not mutate the store until the entire checkpointed prefix passes framing and history validation.
             if (segment.size() > checkpoint.offset()) segment.truncate(checkpoint.offset());
             segment.force();
@@ -134,8 +146,8 @@ public final class FileWal implements AutoCloseable {
         io.syncDirectory();
     }
 
-    private static WalState replay(WalIo.Handle segment, long end) throws IOException {
-        var builder = new WalState.Builder(WalState.initial());
+    private static WalState replay(WalIo.Handle segment, long end,LogPosition base) throws IOException {
+        var builder = new WalState.Builder(WalState.initial(base));
         var codec = new WalCodec();
         long position = WalMetadata.HEADER_BYTES;
         while (position < end) {

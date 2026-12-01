@@ -9,8 +9,8 @@
 | M0–M2 | Приняты, локальные/remote gates подтверждены ранее |
 | M3 | PR #7 merged 005ed0f; PR/push CI success, main run 46624778212 success, Ubuntu/Windows |
 | M4 | Завершён: PR #8 merged 3173d82; PR 46628902768 / push 46628795985 / main 46630226676 success Ubuntu/Windows. Linux 335/335, Windows 302+19 skips |
-| M5 | Local gate feat/m5-real-cluster выполнен: Windows 318+24 skips; ext4 356/356 + Docker 1/1; Compose API/restart/slow-body checks прошли. Далее commit/PR/CI/merge |
-| M6 | Далее: state-machine image + atomic snapshot store/manifest, compaction/rotation, InstallSnapshot и crash matrix |
+| M5 | Завершён: PR #9 merged 4fa9570; PR 46637890218/push 46637802773/main 46639066712 success Windows/Ubuntu (Docker steps success). Local: Windows318+24, ext4356/356 + Docker1/1, Compose smoke |
+| M6 | Local gate пройден в feat/m6-snapshots: Windows348+41, ext4431/431, Docker1/1; storage/core/protocol/runtime/simulator/crash matrix готовы. Следующий шаг — один PR, exact-head CI, merge/main CI |
 | M7 | Далее: полный trace/fault/replay contract, 10 regression scripts, 100 PR seeds, фактические 10 000 nightly seeds |
 | M8 | Далее: внешний Porcupine checker, T01–T18, multiprocess/network/disk checks, coverage и реальные benchmark artifacts |
 | M9 | Далее: React/TypeScript dashboard, docs/demo script/video, независимая воспроизводимость |
@@ -62,3 +62,21 @@ Ruling: jqwik 1.9.3 — test-only, EPL-2.0; 1.10.x не выбирается и�
 - Отдельный DockerClusterTest на этом snapshot/image: 1/1 SUCCESS, 22s; kill leader, majority loss, all restart/dedup, non-root identity; chmod отказ checkpoint write → FAILED/нет success/другая пара продолжает. tmp/m5-docker-verified.log. Docker запускается через WSL root, права пользователя/socket не менялись.
 - Compose smoke image 5b9a6971dbee: три non-root узла, API binding 127.0.0.1, peer unpublished, actual volumes ext4; PUT/GET/CAS/DELETE/tombstone/dedup; graceful stop/up всех сохраняет data/session и увеличивает incarnation. Недополученный HTTP body закрыт через 5.789s. Тестовый проект quorumlab-m5-ce6cc09ea1 и его volumes удалены собственным cleanup, чужие контейнеры не изменялись. tmp/m5-compose-verified.log.
 - После final builds менялись документация и Git eol=lf для новых proto/Dockerfile и LICENSE; исполняемые байты не изменялись. Сверены 162 файла snapshot manifest, 114 executable/config files с checkout, 174 local links; actionlint 1.7.12 и git diff --check прошли. Physical power loss, snapshots и полный fault/performance campaign не заявлены.
+
+## M6 промежуточные свидетельства
+
+- Snapshot format/base-aware WAL: Windows targeted GREEN, fresh ext4 run-UOSASwta 368/368; исходный WAL record format v1 сохранён.
+- Generation store/manifest: first ext4 run-eUGS7Ole 375/375. Затем regression RED run-vzURJqKx: local checkpoint cleanup удалял incoming.tmp активной передачи. Исправлено условие cleanup; fresh run-2p6oLto3 408/408, 0 failures/errors/skips, 60 tasks (49 executed). Включены 11 local-save halt boundaries, 9 install halt boundaries, 11 IOException outcomes и cross-process root-lock test. Это process crash с живым OS cache, не physical power loss.
+- Global-index core: 5 новых tests сначала реально упали на старой логике; после исправления offsets/vote/apply/repair/no-op targeted core GREEN. Добавлен rejection-only nextIndexHint для follower, уже удалившего старый prefix; hint не продвигает matchIndex.
+- Pure-core snapshot protocol: checkpoint barrier, correlated read/stage/install effects, no final ack before durable restore, higher-term cancellation/persistence, stale snapshot, CRC reject и final-only match advancement; targeted core GREEN. Transport/runtime/simulator wiring ещё не закончено, M6 не принят.
+- Пройденные темы M6: global Raft index vs local list offset; immutable generation + manifest; content hash vs CRC; intermediate staging receipt vs durable/application acknowledgement; root lock и crash/poison/reopen. Учебный итог/ADR появятся после интеграционного gate.
+
+## M6 final local gate
+
+- Windows clean test build --no-build-cache: SUCCESS, 389 registered / 348 non-skipped / 41 Linux skips, 0 failures/errors, 41 suites; 60 tasks executed. tmp/m6-windows-final.log.
+- WSL fresh ext4 `/home/amateru/quorumlab-lab/runs/run-5mVcUeJJ/`: SUCCESS 431/431, 0 failures/errors/skips, 41 suites, 49 executed/11 up-to-date, build cache выключен. source.sha256/environment.txt/build.log/XML сохранены; tmp/m6-linux-final.log.
+- DockerClusterTest 1/1 SUCCESS 16.636s на run-irf6VbVs/image401790fe31b3. Все 77 production/config inputs этого build совпадают с final checkout; после него добавлены только review tests/docs. tmp/m6-docker-test.log.
+- Real NodeRuntimeTest multi-chunk catch-up/full restart/cached CAS/tombstone и отдельный ProcessClusterTest с тремя JVM прошли. Данные snapshot >64 KiB; installed counter и actual applied progress проверены; короткая API history LINEARIZABLE в независимой модели.
+- Negative probes early-ack и vote-during-install реально сделали два targeted tests RED. Guards восстановлены, final uncached Windows/Linux прошли. Ошибка cleanup incoming.tmp исправлена с regression; storage/codec/index/protocol изменения проверены.
+- Проверены 181 files source manifest, 129 executable/config files с checkout и 184 local links до финальных документационных дополнений. Исходное ТЗ/контекст не изменялись. После final builds меняется только documentation; перед commit hashes/links проверяются ещё раз.
+- [ADR-008](adr/0008-snapshot-generations-and-installation.md) фиксирует implementation decisions, [SNAPSHOTS](SNAPSHOTS.md) — учебные темы и пример cached CAS. Remote gate пока не заявлен. M7–M9 остаются активной задачей; physical power loss не проверен.

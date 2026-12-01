@@ -1,6 +1,7 @@
 package io.github.yergaliuly.quorumlab.node;
 
 import io.github.yergaliuly.quorumlab.client.ClientReply;
+import io.github.yergaliuly.quorumlab.core.SnapshotMetadata;
 import io.github.yergaliuly.quorumlab.kv.*;
 import java.net.ServerSocket;
 import java.nio.file.Path;
@@ -45,6 +46,32 @@ class NodeRuntimeTest {
         }
         fail("No committed result: "+node.status());return null;
     }
+    @Test void laggingFollowerInstallsMultipleChunksAndFullRestartPreservesTombstonesAndCachedCas()throws Exception {
+        var configs=configs(8);var nodes=new NodeRuntime[3];
+        try {
+            for(int i=0;i<3;i++){nodes[i]=new NodeRuntime(configs.get(i));nodes[i].start();}
+            int leader=leader(nodes),lagging=(leader+1)%3;nodes[lagging].close();nodes[lagging]=null;
+            var id=UUID.randomUUID();var first=success(nodes[leader],KvCommand.put(id,1,"key",Bytes.copyOf(new byte[]{7})));
+            var cas=KvCommand.cas(id,2,"key",first.revision(),Bytes.copyOf(new byte[]{8}));var cached=success(nodes[leader],cas);
+            var deleted=success(nodes[leader],KvCommand.delete(UUID.randomUUID(),1,"key"));
+            var large=Bytes.copyOf(new byte[65536]);for(int i=0;i<2;i++)success(nodes[leader],KvCommand.put(UUID.randomUUID(),1,"large"+i,large));
+            var updates=UUID.randomUUID();for(int i=1;i<=20;i++)success(nodes[leader],KvCommand.put(updates,i,"counter",Bytes.copyOf(new byte[]{(byte)i})));
+            await(()->number(nodes[leader],"snapshotIndex")>=16,"Leader did not compact");
+            long committed=number(nodes[leader],"commitIndex");
+            nodes[lagging]=new NodeRuntime(configs.get(lagging));nodes[lagging].start();
+            await(()->number(nodes[lagging],"snapshotInstalledCount")>0 && number(nodes[lagging],"lastApplied")>=committed,"Follower did not install/catch up: "+nodes[lagging].status());
+            assertTrue(number(nodes[lagging],"snapshotReceivedBytes")>SnapshotMetadata.MAX_CHUNK_BYTES);
+            for(int i=0;i<3;i++){nodes[i].close();nodes[i]=null;}
+            for(int i=0;i<3;i++){nodes[i]=new NodeRuntime(configs.get(i));nodes[i].start();}
+            int restarted=leader(nodes);assertEquals(cached,success(nodes[restarted],cas));
+            var missing=success(nodes[restarted],KvCommand.get("key"));assertEquals(KvResult.Code.KEY_NOT_FOUND,missing.code());assertEquals(deleted.revision(),missing.revision());
+            assertEquals(large,success(nodes[restarted],KvCommand.get("large1")).value().orElseThrow());
+        } finally {for(var node:nodes)if(node!=null)node.close();}
+    }
+    static long number(NodeRuntime node,String name){return ((Number)node.status().getOrDefault(name,0L)).longValue();}
+    static void await(BooleanSupplier condition,String message)throws Exception {
+        long end=System.nanoTime()+Duration.ofSeconds(15).toNanos();while(System.nanoTime()<end){if(condition.getAsBoolean())return;Thread.sleep(20);}fail(message);
+    }
     static int leader(NodeRuntime[] nodes) throws Exception {
         long end=System.nanoTime()+Duration.ofSeconds(15).toNanos();
         while(System.nanoTime()<end) {
@@ -53,13 +80,15 @@ class NodeRuntimeTest {
         }
         fail("No leader");return -1;
     }
-    List<NodeConfig> configs() throws Exception {
+    List<NodeConfig> configs() throws Exception {return configs(10_000);}
+    List<NodeConfig> configs(int snapshotEntries) throws Exception {
         var p=NodeConfigTest.properties(directory.resolve("node")); var ports=new HashSet<Integer>();
         for(int i=1;i<=3;i++)for(var kind:List.of("peer","http")) {
             int port;do{try(var socket=new ServerSocket(0)){port=socket.getLocalPort();}}while(!ports.add(port));
             p.setProperty(kind+".n"+i,(kind.equals("http")?"http://":"")+"127.0.0.1:"+port);
         }
         p.setProperty("requestTimeoutMillis","1000");p.setProperty("minElectionMillis","700");p.setProperty("maxElectionMillis","1400");
+        p.setProperty("snapshotEntries",Integer.toString(snapshotEntries));
         var configs=new ArrayList<NodeConfig>();
         for(int i=1;i<=3;i++){p.setProperty("nodeId","n"+i);p.setProperty("dataDir",directory.resolve("node"+i).toString());configs.add(NodeConfig.from(p));}
         return configs;

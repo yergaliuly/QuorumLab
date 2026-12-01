@@ -126,4 +126,8 @@ O-05…O-08 закрыты [ADR-006](adr/0006-kv-session-and-client-semantics.md
 
 ## Уточнения M5, 1 декабря 2026
 
-O-09 закрыт [ADR-007](adr/0007-real-node-network-and-identity.md): Envelope v1, strict IDs/membership/semantics fingerprint, bounded messages, separate delivery receipt и durable Raft responses. HTTP adapter выбран JDK HttpServer + Jackson, без Spring. Node identity и maxSessions постоянны для данного dataDir, boot incarnation увеличивается до открытия сети. [RUNNING](RUNNING.md) фиксирует API и локальный Compose. Snapshot O-10 остаётся M6.
+O-09 закрыт [ADR-007](adr/0007-real-node-network-and-identity.md): Envelope v1, strict IDs/membership/semantics fingerprint, bounded messages, separate delivery receipt и durable Raft responses. HTTP adapter выбран JDK HttpServer + Jackson, без Spring. Node identity и maxSessions постоянны для данного dataDir, boot incarnation увеличивается до открытия сети. [RUNNING](RUNNING.md) фиксирует API и локальный Compose.
+
+## Уточнения M6, 1 декабря 2026
+
+O-10 закрыт конструкцией [ADR-008](adr/0008-snapshot-generations-and-installation.md): immutable snapshot + WAL generation + atomic manifest, root lock/marker, chunk CRC/SHA и final ack после durable restore. Envelope становится v2; disk identity/WAL v1 сохранены. Snapshot thresholds operational, session semantics неизменны. Gate/CI результата фиксируются отдельно в [EXECUTION_LEDGER](EXECUTION_LEDGER.md).

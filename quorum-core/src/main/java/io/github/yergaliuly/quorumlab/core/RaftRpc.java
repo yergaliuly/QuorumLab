@@ -8,6 +8,13 @@ public sealed interface RaftRpc {
     int MAX_ENTRIES=64;
     int MAX_ENTRY_PAYLOAD_BYTES=1_048_576;
     long term();
+    record InstallSnapshot(long term,OperationId requestId,SnapshotChunk chunk) implements RaftRpc {
+        public InstallSnapshot {Objects.requireNonNull(requestId);Objects.requireNonNull(chunk);if(term<=0 || chunk.metadata().lastIncluded().term()>term)throw new IllegalArgumentException("Invalid snapshot term");}
+    }
+    /** Intermediate nextOffset confirms staging only; installed is the durable/applied acknowledgement. */
+    record SnapshotResponse(long term,OperationId requestId,boolean accepted,long nextOffset,boolean installed) implements RaftRpc {
+        public SnapshotResponse {Objects.requireNonNull(requestId);if(term<0 || nextOffset<0 || (accepted && term==0) || (installed && !accepted))throw new IllegalArgumentException("Invalid snapshot response");}
+    }
 
     /** Empty entries still require the prev index/term check. */
     record AppendEntries(long term, OperationId requestId, long prevLogIndex, long prevLogTerm,
@@ -29,10 +36,12 @@ public sealed interface RaftRpc {
         }
         public long lastIndex() { return prevLogIndex+entries.size(); }
     }
-    record AppendResponse(long term, OperationId requestId, boolean success, long matchIndex) implements RaftRpc {
+    /** nextIndexHint is a rejection-only probe hint, never evidence of replication. */
+    record AppendResponse(long term, OperationId requestId, boolean success, long matchIndex,long nextIndexHint) implements RaftRpc {
+        public AppendResponse(long term,OperationId requestId,boolean success,long matchIndex){this(term,requestId,success,matchIndex,0);}
         public AppendResponse {
             Objects.requireNonNull(requestId,"requestId");
-            if(term<0 || (success && term==0) || matchIndex<0 || (!success && matchIndex!=0)) {
+            if(term<0 || (success && term==0) || matchIndex<0 || (!success && matchIndex!=0) || nextIndexHint<0 || (success && nextIndexHint!=0)) {
                 throw new IllegalArgumentException("Invalid AppendResponse");
             }
         }
