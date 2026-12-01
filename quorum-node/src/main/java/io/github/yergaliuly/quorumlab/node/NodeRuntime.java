@@ -20,15 +20,17 @@ public final class NodeRuntime implements AutoCloseable {
     private final NodeConfig config;
     private final NodeData data;
     private final RaftNode core;
-    private final KvStateMachine kv;
+    private KvStateMachine kv; // Application worker owns all reads/replacements after construction.
     private final GrpcTransport transport;
     private final ArrayBlockingQueue<Object> inputs;
-    private final ExecutorService disk=worker("wal"),application=worker("apply");
+    private final ExecutorService disk=worker("wal",8),application=worker("apply",1);
     private final ScheduledThreadPoolExecutor scheduler=new ScheduledThreadPoolExecutor(1,Thread.ofPlatform().daemon().name("raft-timer").factory());
     private final Map<TimerKind,ScheduledFuture<?>> timers=new EnumMap<>(TimerKind.class);
     private final Map<Long,Pending> pending=new HashMap<>();
     private final AtomicBoolean running=new AtomicBoolean(),closed=new AtomicBoolean();
     private final AtomicLong rejected=new AtomicLong(),walWrites=new AtomicLong(),walNanos=new AtomicLong(),walFailures=new AtomicLong(),completed=new AtomicLong();
+    private final AtomicLong snapshotsCreated=new AtomicLong(),snapshotsInstalled=new AtomicLong(),snapshotNanos=new AtomicLong(),snapshotFailures=new AtomicLong(),snapshotReceivedBytes=new AtomicLong();
+    private long snapshotObservedApplied=-1;
     private final Thread loop;
     private volatile Map<String,Object> snapshot=Map.of("role","STARTING");
     private String previousRole="";
@@ -39,8 +41,8 @@ public final class NodeRuntime implements AutoCloseable {
         try {
             var cfg=new RaftConfig(config.self(),List.copyOf(config.members().keySet()),data.incarnation(),
                     TimeUnit.MILLISECONDS.toNanos(config.minElectionMillis()),TimeUnit.MILLISECONDS.toNanos(config.maxElectionMillis()),TimeUnit.MILLISECONDS.toNanos(config.heartbeatMillis()));
-            core=new RaftNode(cfg,data.wal().state().toRaftState(),new java.security.SecureRandom()::nextLong);
-            kv=new KvStateMachine(config.maxSessions());
+            core=new RaftNode(cfg,data.store().state(),new java.security.SecureRandom()::nextLong);
+            kv=new KvStateMachine(config.maxSessions(),data.store().image());
             var peers=new LinkedHashMap<NodeId,InetSocketAddress>();config.members().forEach((id,m)->{if(!id.equals(config.self()))peers.put(id,m.peer());});
             transport=new GrpcTransport(config.clusterId(),config.self(),peers,config.peerBind(),rpc->running.get() && inputs.offer(rpc),config.applicationId());
             scheduler.setRemoveOnCancelPolicy(true);
@@ -64,6 +66,7 @@ public final class NodeRuntime implements AutoCloseable {
         result.put("queueDepth",inputs.size());result.put("queueCapacity",config.queueCapacity());result.put("rpcSent",net.sent());result.put("rpcReceived",net.received());
         result.put("rpcFailed",net.failed());result.put("rpcDropped",net.dropped());result.put("rpcInFlight",net.inFlight());
         result.put("admissionRejected",rejected.get());result.put("walWrites",walWrites.get());result.put("walNanos",walNanos.get());result.put("walFailures",walFailures.get());result.put("completedRequests",completed.get());
+        result.put("snapshotCreatedCount",snapshotsCreated.get());result.put("snapshotInstalledCount",snapshotsInstalled.get());result.put("snapshotNanos",snapshotNanos.get());result.put("snapshotFailures",snapshotFailures.get());result.put("snapshotReceivedBytes",snapshotReceivedBytes.get());
         return Collections.unmodifiableMap(result);
     }
     private void run() {
@@ -84,10 +87,16 @@ public final class NodeRuntime implements AutoCloseable {
                             else waiter.request.reply.complete(retry(ClientReply.Reason.OUTCOME_UNKNOWN));
                         }
                     }
-                } else if(input instanceof RaftEvent event)execute(event,null);
+                } else if(input instanceof RaftEvent event) {
+                    execute(event,null);
+                    if(event instanceof RaftEvent.SnapshotInstalled) {
+                        var covered=pending.entrySet().iterator();long boundary=core.durableState().base().index();
+                        while(covered.hasNext()){var waiter=covered.next();if(waiter.getKey()<=boundary){waiter.getValue().request.reply.complete(retry(ClientReply.Reason.OUTCOME_UNKNOWN));covered.remove();}}
+                    }
+                }
                 var iterator=pending.values().iterator();
                 while(iterator.hasNext()) { var p=iterator.next();if(expired(p.request) || core.status().role()==RaftNode.Role.FAILED) { p.request.reply.complete(retry(ClientReply.Reason.OUTCOME_UNKNOWN));iterator.remove(); } }
-                publish();
+                maybeSnapshot();publish();
             }
         } catch(InterruptedException e) { Thread.currentThread().interrupt(); }
         catch(RuntimeException failure) { snapshot=Map.of("nodeId",config.self().value(),"role","FAILED","failure",failure.toString());NodeLog.event(config.self().value(),"runtime_failed",Map.of("reason",failure.toString())); }
@@ -99,6 +108,37 @@ public final class NodeRuntime implements AutoCloseable {
     }
     private void execute(RaftEvent event,Request request) {
         for(var effect:core.step(event))switch(effect) {
+            case Effect.CreateSnapshot save -> application.execute(()->{
+                try {
+                    var image=kv.image();disk.execute(()->{
+                        long start=System.nanoTime();
+                        try {var metadata=data.store().save(save.included(),image);snapshotsCreated.incrementAndGet();deliver(new RaftEvent.SnapshotCreated(save.id(),metadata));}
+                        catch(IOException | RuntimeException failure){snapshotFailure(save.id(),failure);}
+                        finally {snapshotNanos.addAndGet(System.nanoTime()-start);}
+                    });
+                } catch(RuntimeException failure){snapshotFailure(save.id(),failure);}
+            });
+            case Effect.ReadSnapshotChunk read -> disk.execute(()->{
+                try {deliver(new RaftEvent.SnapshotChunkRead(read.id(),SnapshotChunk.of(read.metadata(),read.offset(),data.store().readChunk(read.metadata(),read.offset()))));}
+                catch(IOException | RuntimeException failure){snapshotFailure(read.id(),failure);}
+            });
+            case Effect.StageSnapshotChunk stage -> disk.execute(()->{
+                try {
+                    var chunk=stage.chunk();var result=data.store().stage(chunk.metadata(),chunk.offset(),chunk.bytes());
+                    snapshotReceivedBytes.addAndGet(chunk.bytes().length);deliver(new RaftEvent.SnapshotChunkStaged(stage.id(),result.accepted(),result.nextOffset(),result.complete()));
+                } catch(IOException | RuntimeException failure){snapshotFailure(stage.id(),failure);}
+            });
+            case Effect.InstallSnapshot install -> disk.execute(()->{
+                long start=System.nanoTime();
+                try {
+                    var target=install.state();data.store().installStaged(target.snapshot().orElseThrow(),target.hardState(),target.log());var image=data.store().image();
+                    application.execute(()->{
+                        try {kv=new KvStateMachine(config.maxSessions(),image);snapshotsInstalled.incrementAndGet();deliver(new RaftEvent.SnapshotInstalled(install.id()));}
+                        catch(RuntimeException failure){snapshotFailure(install.id(),failure);}
+                        finally {snapshotNanos.addAndGet(System.nanoTime()-start);}
+                    });
+                } catch(IOException | RuntimeException failure){snapshotFailure(install.id(),failure);snapshotNanos.addAndGet(System.nanoTime()-start);}
+            });
             case Effect.PersistBatch persist -> disk.execute(()->{
                 long start=System.nanoTime();var completions=new ArrayDeque<RaftEvent>();
                 try { new WalStorage(data.wal(),completions).persist(persist); }
@@ -128,6 +168,13 @@ public final class NodeRuntime implements AutoCloseable {
             }
         }
     }
+    private void snapshotFailure(OperationId id,Exception failure){snapshotFailures.incrementAndGet();deliver(new RaftEvent.SnapshotFailed(id,failure.toString()));}
+    private void maybeSnapshot() {
+        if(!core.canSnapshot())return;long applied=core.status().lastApplied();if(applied==snapshotObservedApplied)return;snapshotObservedApplied=applied;
+        var state=core.durableState();long count=applied-state.base().index();
+        long bytes=state.log().stream().filter(e->e.index()<=applied).mapToLong(LogEntry::payloadBytes).sum();
+        if(count>=config.snapshotEntries() || bytes>=config.snapshotBytes())execute(new RaftEvent.RequestSnapshot(),null);
+    }
     private void deliver(Object completion) {
         try { while(running.get())if(inputs.offer(completion,100,TimeUnit.MILLISECONDS))return; }
         catch(InterruptedException e) { Thread.currentThread().interrupt(); }
@@ -138,12 +185,14 @@ public final class NodeRuntime implements AutoCloseable {
         var s=core.status();var m=new LinkedHashMap<String,Object>();
         m.put("nodeId",config.self().value());m.put("clusterId",config.clusterId());m.put("incarnation",data.incarnation());
         m.put("role",s.role().name());m.put("term",s.hardState().currentTerm());m.put("leaderId",s.leader().map(NodeId::value).orElse(""));
-        m.put("commitIndex",s.durableState().commitIndex());m.put("lastApplied",s.lastApplied());m.put("lastLogIndex",core.durableState().log().size());
+        m.put("commitIndex",s.durableState().commitIndex());m.put("lastApplied",s.lastApplied());m.put("lastLogIndex",core.durableState().lastLogIndex());
+        m.put("snapshotIndex",core.durableState().base().index());m.put("snapshotTerm",core.durableState().base().term());m.put("snapshotBytes",core.durableState().snapshot().map(SnapshotMetadata::length).orElse(0L));
+        m.put("retainedEntries",core.durableState().log().size());m.put("snapshotInProgress",core.snapshotInProgress());
         m.put("pendingClients",pending.size());m.put("failure",s.failure().orElse(""));snapshot=Collections.unmodifiableMap(m);
         String identity=s.role()+":"+s.hardState().currentTerm();if(!identity.equals(previousRole)) { previousRole=identity;NodeLog.event(config.self().value(),"raft_state",m); }
     }
-    private static ExecutorService worker(String name) {
-        return new ThreadPoolExecutor(1,1,0,TimeUnit.MILLISECONDS,new ArrayBlockingQueue<>(1),Thread.ofPlatform().daemon().name(name).factory(),new ThreadPoolExecutor.AbortPolicy());
+    private static ExecutorService worker(String name,int capacity) {
+        return new ThreadPoolExecutor(1,1,0,TimeUnit.MILLISECONDS,new ArrayBlockingQueue<>(capacity),Thread.ofPlatform().daemon().name(name).factory(),new ThreadPoolExecutor.AbortPolicy());
     }
     @Override public synchronized void close() throws IOException {
         if(!closed.compareAndSet(false,true))return;

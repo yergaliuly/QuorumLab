@@ -1,6 +1,8 @@
 package io.github.yergaliuly.quorumlab.node;
 
 import io.github.yergaliuly.quorumlab.storage.wal.WalRecord;
+import io.github.yergaliuly.quorumlab.core.*;
+import io.github.yergaliuly.quorumlab.kv.*;
 import java.io.IOException;
 import java.nio.file.*;
 import java.util.*;
@@ -36,5 +38,14 @@ class NodeDataTest {
     @Test void missingIdentityNeverAdoptsExistingRaftHistory() throws Exception {
         try(var data=NodeData.open(config())) { data.wal().persist(List.of(new WalRecord.SetHardState(1,Optional.empty()))); }
         Files.delete(directory.resolve("node/identity")); assertThrows(IOException.class,()->NodeData.open(config()));
+    }
+    @Test void identityAndIncarnationSurvivePhysicalWalGenerationReplacement()throws Exception {
+        try(var data=NodeData.open(config())) {
+            data.wal().persist(List.of(new WalRecord.SetHardState(1,Optional.empty()),new WalRecord.AppendEntry(1,1,WalRecord.EntryType.NO_OP,new byte[0]),new WalRecord.SetCommitIndex(1)));
+            var kv=new KvStateMachine(100);kv.apply(data.store().state().entryAt(1));data.store().save(new LogPosition(1,1),kv.image());
+        }
+        assertFalse(Files.exists(directory.resolve("node/wal")));
+        var p=NodeConfigTest.properties(directory.resolve("node"));p.setProperty("snapshotEntries","12");
+        try(var data=NodeData.open(NodeConfig.from(p))) {assertEquals(2,data.incarnation());assertEquals(1,data.store().state().base().index());assertEquals(1,data.store().image().lastApplied());}
     }
 }

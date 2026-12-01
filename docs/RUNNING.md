@@ -58,6 +58,12 @@ wsl.exe -d Ubuntu -u root --cd /mnt/c/Daniyar/MyProjects/MyOwn/QuorumLab --exec 
 
 `down` сохраняет named volumes. Следующий `up` восстанавливает WAL/KV/session results. Не удалять volumes для обычного restart. Нельзя переназначать существующий dataDir другому clusterId/nodeId/membership или менять maxSessions: startup отклонит несовместимую конфигурацию.
 
+M6 добавляет snapshots и автоматически принимает существующий M5 dataDir. Для обновления остановите все три узла, соберите одинаковую новую image и запустите с прежними volumes. M5 envelope v1 и M6 envelope v2 намеренно несовместимы; rolling upgrade смешанного кластера не поддерживается.
+
+В `.properties` доступны `snapshotEntries=10000` и `snapshotBytes=16777216`. При достижении любого порога по applied/committed suffix узел сохраняет image и удаляет заменённый префикс WAL. Пороги можно менять без изменения identity. `snapshotBytes` считает payload retained entries, это не размер всего dataDir. Для тестовой демонстрации можно уменьшить snapshotEntries, например до 16; частые snapshots увеличивают I/O и периоды BUSY. Не удаляйте отдельные manifest/WAL/snapshot files вручную.
+
+`/v1/status` и `/metrics` дополнены snapshotIndex/snapshotTerm/snapshotBytes, retainedEntries, snapshotCreatedCount/snapshotInstalledCount, snapshotReceivedBytes, snapshotNanos и snapshotFailures. Status также показывает snapshotInProgress. Counts/duration относятся к текущему процессу; durable boundary сохраняется между запусками. Устройство и ограничения — [SNAPSHOTS](SNAPSHOTS.md).
+
 ## Проверки
 
 ```powershell

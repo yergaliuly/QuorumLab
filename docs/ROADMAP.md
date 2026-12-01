@@ -115,14 +115,16 @@
 
 **Результат:** durable checkpoint и догоняющий follower без бесконечного хранения всего лога.
 
-- [ ] Зафиксировать snapshot format и протокол установки, вопросы O-10.
-- [ ] Сохранять согласованный state-machine image с index/term, revisions/tombstones и dedup results.
-- [ ] Реализовать temp write → force → manifest/rename с проверенным durable ordering.
-- [ ] Выполнять compaction только после durable checkpoint; корректно сохранять последующий suffix.
-- [ ] Реализовать InstallSnapshot, chunk validation и восстановление после прерванной установки.
-- [ ] Проверить crash на границах записи/rename/compaction, restore и далеко отставшего follower.
+- [x] Зафиксировать snapshot format и протокол установки, вопросы O-10.
+- [x] Сохранять согласованный state-machine image с index/term, revisions/tombstones и dedup results.
+- [x] Реализовать temp write → force → manifest/rename с проверенным durable ordering.
+- [x] Выполнять compaction только после durable checkpoint; корректно сохранять последующий suffix.
+- [x] Реализовать InstallSnapshot, chunk validation и восстановление после прерванной установки.
+- [x] Проверить crash на границах записи/rename/compaction, restore и далеко отставшего follower.
 
 **Gate:** snapshot crash matrix, восстановление KV/dedup и InstallSnapshot проходят. T-14/T-15; повторная проверка T-09/T-10/T-18 с snapshots.
+
+Локальный gate пройден 1 декабря: Windows 348 non-skipped/41 Linux skips, ext4 431/431, Docker 1/1; 11 local + 9 install crash boundaries, 11 IOException outcomes, simulator и три JVM. [ADR-008](adr/0008-snapshot-generations-and-installation.md), [разбор](SNAPSHOTS.md), [свидетельства](ACCEPTANCE.md). Remote PR/CI/merge ещё ожидаются.
 
 ## M7 — Полный Chaos Lab
 

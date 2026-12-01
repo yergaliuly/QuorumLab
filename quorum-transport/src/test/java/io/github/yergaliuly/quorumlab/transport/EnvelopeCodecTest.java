@@ -15,14 +15,16 @@ class EnvelopeCodecTest {
         for(var rpc:List.of(new RaftRpc.RequestVote(3,2,2),new RaftRpc.VoteResponse(3,true),
                 new RaftRpc.AppendEntries(3,id,0,0,List.of(new LogEntry(1,2,LogEntry.Type.COMMAND,new byte[]{0,-1,42})),0),
                 new RaftRpc.AppendEntries(3,id,2,2,List.of(),2),new RaftRpc.AppendResponse(3,id,true,2),
-                new RaftRpc.AppendResponse(3,id,false,0))) {
+                new RaftRpc.AppendResponse(3,id,false,0,101),
+                new RaftRpc.InstallSnapshot(3,id,SnapshotChunk.of(new SnapshotMetadata(new LogPosition(100,2),3,"a".repeat(64)),0,new byte[]{0,-1,42})),
+                new RaftRpc.SnapshotResponse(3,id,true,3,true),new RaftRpc.SnapshotResponse(3,id,false,0,false))) {
             var wire=RaftWire.Envelope.parseFrom(sender.encode(b,rpc).toByteArray());
             assertEquals(new RaftEvent.RpcReceived(a,rpc),receiver.decode(wire));
         }
     }
     @Test void rejectsWrongIdentityVersionMissingBodyAndMalformedCoreFields() {
         var good=sender.encode(b,new RaftRpc.RequestVote(1,0,0));
-        for(var bad:List.of(good.toBuilder().setVersion(2).build(),good.toBuilder().setClusterId("other").build(),
+        for(var bad:List.of(good.toBuilder().setVersion(1).build(),good.toBuilder().setVersion(3).build(),good.toBuilder().setClusterId("other").build(),
                 good.toBuilder().setFromNode("outsider").build(),good.toBuilder().setFromNode("b").build(),
                 good.toBuilder().setToNode("a").build(),good.toBuilder().clearRpc().build(),
                 good.toBuilder().setRequestVote(RaftWire.RequestVote.newBuilder().setTerm(-1)).build(),
@@ -47,5 +49,14 @@ class EnvelopeCodecTest {
         var otherApplication=new EnvelopeCodec("cluster",b,List.of(a,b,c),"kv-v1/max-sessions=7");
         assertThrows(IllegalArgumentException.class,()->otherVoters.decode(wire));
         assertThrows(IllegalArgumentException.class,()->otherApplication.decode(wire));
+    }
+    @Test void rejectsMalformedSnapshotLengthsOffsetsAndFinalFlag() {
+        var rpc=new RaftRpc.InstallSnapshot(3,new OperationId(1,1),SnapshotChunk.of(new SnapshotMetadata(new LogPosition(10,2),3,"a".repeat(64)),0,new byte[3]));
+        var good=sender.encode(b,rpc);var chunk=good.getInstallSnapshot();
+        for(var malformed:List.of(chunk.toBuilder().setOffset(-1),chunk.toBuilder().setDone(false),chunk.toBuilder().clearData(),
+                chunk.toBuilder().setData(com.google.protobuf.ByteString.copyFrom(new byte[SnapshotMetadata.MAX_CHUNK_BYTES+1])),
+                chunk.toBuilder().setMetadata(chunk.getMetadata().toBuilder().setLength(Long.MAX_VALUE)),chunk.toBuilder().clearMetadata())) {
+            assertThrows(IllegalArgumentException.class,()->receiver.decode(good.toBuilder().setInstallSnapshot(malformed).build()));
+        }
     }
 }

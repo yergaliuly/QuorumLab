@@ -70,6 +70,38 @@ class ProcessClusterTest {
         }
         throw new AssertionError("No committed response for "+command.operation());
     }
+    @Test void separateJvmsTransferCompactedSnapshotThenRecoverCachedCasAndTombstone()throws Exception {
+        configure();
+        for(int i=0;i<3;i++) {
+            var path=directory.resolve("n"+i+".properties");var p=new Properties();try(var reader=Files.newBufferedReader(path)){p.load(reader);}p.setProperty("snapshotEntries","6");
+            try(var writer=Files.newBufferedWriter(path)){p.store(writer,"Snapshot integration");}
+        }
+        try(var client=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(1)).build();var adapter=new HttpClientTransport(Duration.ofSeconds(3))) {
+            http=client;transport=adapter;
+            try {
+                for(int i=0;i<3;i++)start(i);int current=leader(),lagging=(current+1)%3;kill(lagging);
+                var id=UUID.randomUUID();var put=commit(KvCommand.put(id,1,"key",Bytes.copyOf(new byte[]{7})));
+                var cas=KvCommand.cas(id,2,"key",put.revision(),Bytes.copyOf(new byte[]{8}));var cached=commit(cas);
+                var deleted=commit(KvCommand.delete(UUID.randomUUID(),1,"key"));
+                var large=Bytes.copyOf(new byte[65536]);for(int i=0;i<2;i++)commit(KvCommand.put(UUID.randomUUID(),1,"large"+i,large));
+                var churn=UUID.randomUUID();for(int i=1;i<=6;i++)commit(KvCommand.put(churn,i,"counter",Bytes.copyOf(new byte[]{(byte)i})));
+                awaitField(current,"snapshotIndex",6);long committed=json.readTree(status(current)).get("commitIndex").asLong();
+                start(lagging);awaitField(lagging,"snapshotInstalledCount",1);awaitField(lagging,"lastApplied",committed);
+                assertTrue(json.readTree(status(lagging)).get("snapshotReceivedBytes").asLong()>65536);
+                for(int i=0;i<3;i++)kill(i);for(int i=0;i<3;i++)start(i);
+                assertEquals(cached,commit(cas));var missing=commit(KvCommand.get("key"));
+                assertEquals(KvResult.Code.KEY_NOT_FOUND,missing.code());assertEquals(deleted.revision(),missing.revision());
+                assertEquals(large,commit(KvCommand.get("large1")).value().orElseThrow());
+                var checked=new LinearizabilityChecker(100_000,2_000_000).check(history);
+                assertEquals(LinearizabilityChecker.Verdict.LINEARIZABLE,checked.verdict(),checked.toString());
+            } finally {for(int i=0;i<3;i++)kill(i);}
+        }
+    }
+    void awaitField(int node,String field,long minimum)throws Exception {
+        long end=System.nanoTime()+TimeUnit.SECONDS.toNanos(15);
+        while(System.nanoTime()<end){try{if(json.readTree(status(node)).path(field).asLong()>=minimum)return;}catch(IOException ignored){}Thread.sleep(30);}
+        fail("Field "+field+" did not reach "+minimum+": "+status(node));
+    }
     int leader() throws Exception {
         long end=System.nanoTime()+TimeUnit.SECONDS.toNanos(18);
         while(System.nanoTime()<end) {

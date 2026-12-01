@@ -18,6 +18,8 @@ message Envelope {
     VoteResponse vote_response = 11;
     AppendEntries append_entries = 12;
     AppendResponse append_response = 13;
+    InstallSnapshot install_snapshot = 14;
+    SnapshotResponse snapshot_response = 15;
   }
 }
 message OperationId { int64 incarnation = 1; int64 sequence = 2; }
@@ -34,4 +36,13 @@ message AppendEntries {
 }
 message AppendResponse {
   int64 term = 1; OperationId request_id = 2; bool success = 3; int64 match_index = 4;
+  int64 next_index_hint = 5;
+}
+message SnapshotMetadata { int64 last_index = 1; int64 last_term = 2; int64 length = 3; string sha256 = 4; }
+message InstallSnapshot {
+  int64 term = 1; OperationId request_id = 2; SnapshotMetadata metadata = 3;
+  int64 offset = 4; bytes data = 5; fixed32 crc32c = 6; bool done = 7;
+}
+message SnapshotResponse {
+  int64 term = 1; OperationId request_id = 2; bool accepted = 3; int64 next_offset = 4; bool installed = 5;
 }

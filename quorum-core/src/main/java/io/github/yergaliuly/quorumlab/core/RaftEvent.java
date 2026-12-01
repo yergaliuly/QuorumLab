@@ -4,6 +4,22 @@ import java.util.Objects;
 
 /** Immutable input data. Delivery is serialized by the driver of one node. */
 public sealed interface RaftEvent {
+    record RequestSnapshot() implements RaftEvent {}
+    record SnapshotCreated(OperationId id,SnapshotMetadata metadata) implements RaftEvent {
+        public SnapshotCreated {Objects.requireNonNull(id);Objects.requireNonNull(metadata);}
+    }
+    record SnapshotChunkRead(OperationId id,SnapshotChunk chunk) implements RaftEvent {
+        public SnapshotChunkRead {Objects.requireNonNull(id);Objects.requireNonNull(chunk);}
+    }
+    record SnapshotChunkStaged(OperationId id,boolean accepted,long nextOffset,boolean complete) implements RaftEvent {
+        public SnapshotChunkStaged {Objects.requireNonNull(id);if(nextOffset<0 || (complete && !accepted))throw new IllegalArgumentException("Invalid staging result");}
+    }
+    record SnapshotInstalled(OperationId id) implements RaftEvent {
+        public SnapshotInstalled {Objects.requireNonNull(id);}
+    }
+    record SnapshotFailed(OperationId id,String reason) implements RaftEvent {
+        public SnapshotFailed {Objects.requireNonNull(id);Objects.requireNonNull(reason);if(reason.isBlank())throw new IllegalArgumentException("Missing snapshot failure reason");}
+    }
     /** Internal admission input; M4 will define client identity/deduplication and completion. */
     record Propose(byte[] command) implements RaftEvent {
         public Propose {

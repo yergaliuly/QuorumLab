@@ -10,6 +10,7 @@ import java.security.*;
 /** Validation at the network boundary; cluster identity is not authentication. */
 public final class EnvelopeCodec {
     public static final int MAX_WIRE_BYTES=2*1024*1024;
+    public static final int WIRE_VERSION=2;
     private final String cluster;
     private final NodeId self;
     private final Set<NodeId> voters;
@@ -32,11 +33,18 @@ public final class EnvelopeCodec {
     }
     public RaftWire.Envelope encode(NodeId to,RaftRpc rpc) {
         if(to.equals(self) || !voters.contains(to)) throw new IllegalArgumentException("Unknown recipient");
-        var e=RaftWire.Envelope.newBuilder().setVersion(1).setClusterId(cluster).setConfigurationId(configuration).setFromNode(self.value()).setToNode(to.value());
+        var e=RaftWire.Envelope.newBuilder().setVersion(WIRE_VERSION).setClusterId(cluster).setConfigurationId(configuration).setFromNode(self.value()).setToNode(to.value());
         switch(rpc) {
             case RaftRpc.RequestVote v -> e.setRequestVote(RaftWire.RequestVote.newBuilder().setTerm(v.term()).setLastIndex(v.lastLogIndex()).setLastTerm(v.lastLogTerm()));
             case RaftRpc.VoteResponse v -> e.setVoteResponse(RaftWire.VoteResponse.newBuilder().setTerm(v.term()).setGranted(v.granted()));
-            case RaftRpc.AppendResponse a -> e.setAppendResponse(RaftWire.AppendResponse.newBuilder().setTerm(a.term()).setRequestId(id(a.requestId())).setSuccess(a.success()).setMatchIndex(a.matchIndex()));
+            case RaftRpc.AppendResponse a -> e.setAppendResponse(RaftWire.AppendResponse.newBuilder().setTerm(a.term()).setRequestId(id(a.requestId())).setSuccess(a.success()).setMatchIndex(a.matchIndex()).setNextIndexHint(a.nextIndexHint()));
+            case RaftRpc.SnapshotResponse a -> e.setSnapshotResponse(RaftWire.SnapshotResponse.newBuilder().setTerm(a.term()).setRequestId(id(a.requestId())).setAccepted(a.accepted()).setNextOffset(a.nextOffset()).setInstalled(a.installed()));
+            case RaftRpc.InstallSnapshot a -> {
+                var c=a.chunk();var m=c.metadata();
+                e.setInstallSnapshot(RaftWire.InstallSnapshot.newBuilder().setTerm(a.term()).setRequestId(id(a.requestId()))
+                        .setMetadata(RaftWire.SnapshotMetadata.newBuilder().setLastIndex(m.lastIncluded().index()).setLastTerm(m.lastIncluded().term()).setLength(m.length()).setSha256(m.sha256()))
+                        .setOffset(c.offset()).setData(ByteString.copyFrom(c.bytes())).setCrc32C(c.crc32c()).setDone(c.last()));
+            }
             case RaftRpc.AppendEntries a -> {
                 var b=RaftWire.AppendEntries.newBuilder().setTerm(a.term()).setRequestId(id(a.requestId())).setPrevIndex(a.prevLogIndex()).setPrevTerm(a.prevLogTerm()).setLeaderCommit(a.leaderCommit());
                 for(var entry:a.entries()) b.addEntries(RaftWire.Entry.newBuilder().setIndex(entry.index()).setTerm(entry.term())
@@ -47,7 +55,7 @@ public final class EnvelopeCodec {
         return e.build();
     }
     public RaftEvent.RpcReceived decode(RaftWire.Envelope e) {
-        if(e.getSerializedSize()>MAX_WIRE_BYTES || e.getVersion()!=1 || !cluster.equals(e.getClusterId()) || !configuration.equals(e.getConfigurationId()) || !self.value().equals(e.getToNode())) {
+        if(e.getSerializedSize()>MAX_WIRE_BYTES || e.getVersion()!=WIRE_VERSION || !cluster.equals(e.getClusterId()) || !configuration.equals(e.getConfigurationId()) || !self.value().equals(e.getToNode())) {
             throw new IllegalArgumentException("Wrong envelope version, cluster, recipient or size");
         }
         var from=new NodeId(e.getFromNode());
@@ -55,7 +63,16 @@ public final class EnvelopeCodec {
         RaftRpc rpc=switch(e.getRpcCase()) {
             case REQUEST_VOTE -> { var v=e.getRequestVote(); yield new RaftRpc.RequestVote(v.getTerm(),v.getLastIndex(),v.getLastTerm()); }
             case VOTE_RESPONSE -> { var v=e.getVoteResponse(); yield new RaftRpc.VoteResponse(v.getTerm(),v.getGranted()); }
-            case APPEND_RESPONSE -> { var a=e.getAppendResponse(); yield new RaftRpc.AppendResponse(a.getTerm(),id(a.getRequestId()),a.getSuccess(),a.getMatchIndex()); }
+            case APPEND_RESPONSE -> { var a=e.getAppendResponse(); yield new RaftRpc.AppendResponse(a.getTerm(),id(a.getRequestId()),a.getSuccess(),a.getMatchIndex(),a.getNextIndexHint()); }
+            case SNAPSHOT_RESPONSE -> {var a=e.getSnapshotResponse();yield new RaftRpc.SnapshotResponse(a.getTerm(),id(a.getRequestId()),a.getAccepted(),a.getNextOffset(),a.getInstalled());}
+            case INSTALL_SNAPSHOT -> {
+                var a=e.getInstallSnapshot();var m=a.getMetadata();
+                if(a.getData().size()>SnapshotMetadata.MAX_CHUNK_BYTES)throw new IllegalArgumentException("Snapshot chunk too large");
+                var metadata=new SnapshotMetadata(new LogPosition(m.getLastIndex(),m.getLastTerm()),m.getLength(),m.getSha256());
+                var chunk=new SnapshotChunk(metadata,a.getOffset(),a.getData().toByteArray(),a.getCrc32C());
+                if(chunk.last()!=a.getDone())throw new IllegalArgumentException("Incorrect snapshot final flag");
+                yield new RaftRpc.InstallSnapshot(a.getTerm(),id(a.getRequestId()),chunk);
+            }
             case APPEND_ENTRIES -> {
                 var a=e.getAppendEntries(); if(a.getEntriesCount()>RaftRpc.MAX_ENTRIES) throw new IllegalArgumentException("Too many entries");
                 var entries=new ArrayList<LogEntry>();

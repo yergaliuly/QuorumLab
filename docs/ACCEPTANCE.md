@@ -303,3 +303,24 @@ M4 PR #8 merged 3173d82e0f29545f57cf9cd806cea863839b1a52. PR CI 46628902768, pus
 21 новый обычный случай + 335 прежних = 356 Linux invocations; Docker case считается отдельно, сценарии внутри case не выдаются за дополнительные JUnit tests. Полные source manifest/environment/build.log/XML сохранены в `/home/amateru/quorumlab-lab/runs/run-zNumkfzU/`; локальные command logs — ignored tmp/m5-*.log. Финальная image 5b9a6971dbee, Temurin base pinned digest в Dockerfile. После final builds менялась только документация; executable/config hashes сверяются перед commit.
 
 Применимые реальные T-03…T-11/T-18 дополнены network/process evidence; asymmetric partitions и полный fault campaign остаются M7–M8. FR-14 observability baseline есть, подробные benchmark distributions идут в M8. Snapshot T-14/T-15 остаются M6. Ни process kill, ни chmod failure не являются физическим power-loss тестом. M5 local gate пройден, remote CI/merge ещё ожидаются.
+
+## M5 remote gate и M6 local gate, 1 декабря 2026
+
+M5 PR #9 merged `4fa9570c71a88f9c9fad1a5984a647c83dd6ed72`; PR/push/main runs 46637890218 / 46637802773 / 46639066712 success, Windows/Ubuntu и Docker Linux steps проверены. M6 основан на этом merge; [ADR-008](adr/0008-snapshot-generations-and-installation.md) и [SNAPSHOTS](SNAPSHOTS.md) описывают final implementation.
+
+| Проверка | Свидетельство |
+|---|---|
+| Snapshot format / FR-10, NFR-08 | Streaming codec, независимый golden vector CRC/SHA, every-prefix/byte corruption, strict semantic/order/count/key/value/file bounds; SnapshotFormatTest 6 cases |
+| Global indexes / S-04/S-07 | SnapshotStateTest 4 + SnapshotBoundaryWalTest 2 Linux cases; snapshot-relative offsets с global indexes, committed-only suffix replay, preserved boundary |
+| Atomic store / T-14 | SnapshotStoreTest 8 cases: manifest/marker, legacy adoption, root lock, corruption fail-closed, physical old WAL removal, suffix/vote/session preservation, bounded/idempotent staging и cleanup regression |
+| Crash matrix / T-14/T-18 | SnapshotCrashTest 32 Linux invocations: 11 local publication halt boundaries, 9 install halt boundaries, 11 IOException unknown outcomes и cross-process root-lock case; old/new recovery + cached CAS/tombstone, actual child JVM/ext4 |
+| Protocol / FR-11/T-15 | SnapshotCoreTest 16 cases: snapshot barrier, final-only matchIndex, no ack before durable restore, higher term, vote freshness, stale snapshot/read/failure, suffix conflict, CRC, copy/bounds; EnvelopeCodecTest дополнен wire v2 snapshot/hint roundtrip и malformed snapshots |
+| Simulator / T-09/T-10/T-15 | SnapshotSimulationTest 3 cases: lagging follower, partial-transfer crash/restart-from-zero, unknown publication before/after write; actual codec bytes восстановлены, independent history checker LINEARIZABLE |
+| Identity/runtime | NodeData generation replacement и restart counter; operational thresholds не меняют applicationId; NodeRuntime multi-chunk (>64 KiB) transfer/full restart/cached CAS/tombstone test |
+| Три процесса / T-09/T-10/T-15/T-18 | ProcessClusterTest separate JVM snapshot transfer, installed/progress counters, all-process kill/restart, preserved 64 KiB values/session/tombstone; independent short-history checker LINEARIZABLE |
+| Negative probes | Early installed ack и vote before installed-prefix freshness реально вызвали targeted assertion failures; guards восстановлены перед final uncached builds |
+| Windows final | clean test build --no-build-cache SUCCESS, 389 registered / 348 non-skipped / 41 Linux skips, 0 failures/errors, 41 suites, 60 executed tasks |
+| Linux final | Fresh ext4 run-5mVcUeJJ SUCCESS, 431/431, 0 failures/errors/skips, 41 suites; 49 executed/11 up-to-date, без build cache |
+| Docker regression | DockerClusterTest 1/1 SUCCESS, 16.636s, image401790fe31b3/run-irf6VbVs; kill/majority loss/restart/dedup/non-root/disk failure. 77 production/config inputs совпадают с final code |
+
+75 новых обычных invocations + 356 прежних = 431 Linux cases; generated trials и сценарии внутри cases не добавляются к счётчику. Логи tmp/m6-*.log; final snapshot source.sha256/environment.txt/build.log/XML — `/home/amateru/quorumlab-lab/runs/run-5mVcUeJJ/`. После final build менялась только документация. T-14/T-15 и snapshot-части T-09/T-10/T-18 локально пройдены. Полный fault campaign, external checker, benchmarks и dashboard остаются M7–M9. Remote M6 gate ещё ожидается; physical power loss не заявлен.
