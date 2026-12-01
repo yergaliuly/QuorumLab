@@ -6,6 +6,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.io.*;
 import io.github.yergaliuly.quorumlab.storage.snapshot.*;
+import io.github.yergaliuly.quorumlab.storage.wal.VirtualWal;
 
 /** Three-node deterministic lab with independent durable-log and applied-prefix safety checks. */
 public final class RaftSimulation {
@@ -24,23 +25,38 @@ public final class RaftSimulation {
     private sealed interface Delivery {
         record Input(long incarnation, RaftEvent event) implements Delivery { }
         record Rpc(NodeId from, RaftRpc message) implements Delivery { }
-        record Write(long incarnation, Effect.PersistBatch request) implements Delivery { }
+        record Disk(long incarnation,OperationId id,DiskPhase target) implements Delivery {}
+        record Restore(long incarnation,OperationId id,SnapshotData snapshot) implements Delivery {}
         record Apply(long incarnation, Effect.ApplyCommittedEntries request) implements Delivery { }
         record Snapshot(long incarnation,Effect effect) implements Delivery {}
+        record Resumed(long incarnation,Delivery payload) implements Delivery {}
     }
     private record Link(NodeId from, NodeId to) { }
     private record RequestKey(NodeId leader,OperationId id) { }
-    private enum DiskFailure { NONE, BEFORE_WRITE, AFTER_WRITE }
+    private static final class DiskOperation {
+        final Effect effect;
+        final OperationId id;
+        final DiskFault fault;
+        SnapshotData candidate;
+        VirtualWal candidateWal;
+        DiskOperation(Effect effect,DiskFault fault){this.effect=effect;this.id=operationId(effect);this.fault=fault;}
+    }
     private static final class Node {
         final NodeId id;
         long incarnation;
         boolean running;
+        boolean paused;
+        final ArrayDeque<Delivery> mailbox=new ArrayDeque<>();
         RaftNode core;
         RaftState durable = RaftState.initial();
         final List<LogEntry> applied=new ArrayList<>();
         Consumer<LogEntry> application;
         Effect.PersistBatch pending;
-        DiskFailure nextFailure = DiskFailure.NONE;
+        DiskFault nextFailure=DiskFault.NONE;
+        DiskPhase diskPhase=DiskPhase.IDLE;
+        VirtualWal disk;
+        DiskOperation diskOperation;
+        long writeDelay=-1,forceDelay,publishDelay;
         SnapshotData snapshot;
         SnapshotMetadata incomingMetadata;
         ByteArrayOutputStream incoming=new ByteArrayOutputStream();
@@ -51,10 +67,14 @@ public final class RaftSimulation {
     private final List<NodeId> voters;
     private final Timing timing;
     private final Random seeds;
+    private final Random networkRandom;
     private final Map<NodeId, Node> nodes = new LinkedHashMap<>();
     private final Set<Link> blocked = new HashSet<>();
+    private final Map<Link,NetworkProfile> profiles=new HashMap<>();
     private final DeterministicScheduler<Delivery> scheduler = new DeterministicScheduler<>();
     private final List<String> trace = new ArrayList<>();
+    private final TraceRecorder recorder=new TraceRecorder(250_000);
+    private long activeOrder=-1;
     private final Map<Long, NodeId> elected = new TreeMap<>();
     private final Map<Long,LogEntry> committed=new TreeMap<>();
     private final Map<Long,LogEntry> appliedHistory=new TreeMap<>();
@@ -85,10 +105,12 @@ public final class RaftSimulation {
         }
         this.maxAppendEntries=maxAppendEntries;
         this.seeds = new Random(seed);
+        this.networkRandom=new Random(seed^0x4e4554574f524bL);
         log(null, "seed=" + seed + " timing=" + timing);
         for (NodeId id : this.voters) {
             var node=new Node(id); node.durable=recovered.getOrDefault(id,RaftState.initial()); nodes.put(id,node);
             if(node.durable.snapshot().isPresent())throw new IllegalArgumentException("Bootstrap snapshot bytes required; create/restart snapshots through this lab");
+            node.disk=new VirtualWal(node.durable);
             rememberCommitted(node.durable.hardState().commitIndex(),node.durable.log());
         }
         for (Node node : nodes.values()) boot(node);
@@ -97,10 +119,21 @@ public final class RaftSimulation {
     public boolean step() {
         var next = scheduler.pollNext();
         if (next.isEmpty()) return false;
-        var event = next.get(); Node node = node(event.target());
-        log(node.id, "delivery=" + event.payload());
+        var event = next.get(); Node node = node(event.target());activeOrder=event.insertionOrder();
+        try {
+        record(node.id,"delivery",event.payload());
         if (!node.running) { log(node.id, "drop: crashed"); return true; }
-        switch (event.payload()) {
+        Delivery payload=event.payload();
+        while(payload instanceof Delivery.Resumed resumed) {
+            if(resumed.incarnation()!=node.incarnation){log(node.id,"drop: old resumed incarnation");return true;}
+            payload=resumed.payload();
+        }
+        if(node.paused) {
+            if(node.mailbox.size()>=10_000)throw new IllegalStateException("Paused mailbox budget exhausted at "+node.id);
+            node.mailbox.addLast(payload);record(node.id,"pause-buffer",payload);return true;
+        }
+        switch (payload) {
+            case Delivery.Resumed ignored -> throw new AssertionError("Resumed envelope must be unwrapped");
             case Delivery.Snapshot operation -> {
                 if(operation.incarnation()==node.incarnation)performSnapshot(node,operation.effect());
                 else log(node.id,"drop: old snapshot operation");
@@ -111,19 +144,17 @@ public final class RaftSimulation {
             }
             case Delivery.Rpc rpc -> {
                 if (!blocked.contains(new Link(rpc.from(), node.id))) deliver(node, new RaftEvent.RpcReceived(rpc.from(), rpc.message()));
-                else log(node.id, "drop: partition");
+                else record(node.id,"partition-drop",rpc);
             }
-            case Delivery.Write write -> {
-                if (write.incarnation() != node.incarnation || !write.request().equals(node.pending)) {
-                    log(node.id, "drop: old write"); break;
-                }
-                var failure = node.nextFailure; node.nextFailure = DiskFailure.NONE;
-                if (failure != DiskFailure.BEFORE_WRITE) save(node, write.request());
-                node.pending = null;
-                RaftEvent completion = failure == DiskFailure.NONE
-                        ? new RaftEvent.PersistCompleted(write.request().id())
-                        : new RaftEvent.PersistFailed(write.request().id(), "Injected disk failure: " + failure);
-                scheduler.scheduleAfter(timing.completionDelayNanos(), node.id, new Delivery.Input(node.incarnation, completion));
+            case Delivery.Disk operation -> {
+                if(operation.incarnation()==node.incarnation && node.diskOperation!=null && node.diskOperation.id.equals(operation.id()))performDiskPhase(node,operation.target());
+                else log(node.id,"drop: old disk phase");
+            }
+            case Delivery.Restore restore -> {
+                if(restore.incarnation()!=node.incarnation || node.diskOperation==null || !node.diskOperation.id.equals(restore.id())){log(node.id,"drop: old snapshot restore");break;}
+                try {
+                    restoreApplication(node,restore.snapshot());completeDiskLater(node,new RaftEvent.SnapshotInstalled(restore.id()));
+                } catch(IOException failure){failDisk(node,failure);}
             }
             case Delivery.Apply apply -> {
                 if(apply.incarnation()!=node.incarnation) { log(node.id,"drop: old apply"); break; }
@@ -136,12 +167,13 @@ public final class RaftSimulation {
                     if(previous!=null && !previous.equals(entry))throw new AssertionError("State-machine safety violated");
                     node.application.accept(entry); node.applied.add(entry);
                 }
-                scheduler.scheduleAfter(timing.completionDelayNanos(),node.id,
+                scheduleAfter(timing.completionDelayNanos(),node.id,
                         new Delivery.Input(node.incarnation,new RaftEvent.ApplyCompleted(apply.request().id())));
             }
         }
         checkSafety();
         return true;
+        } finally {activeOrder=-1;}
     }
 
     public void runSteps(int count) {
@@ -155,19 +187,51 @@ public final class RaftSimulation {
     public List<LogEntry> durableLog(NodeId id) { return node(id).durable.log(); }
     public Optional<SnapshotMetadata> snapshot(NodeId id){return node(id).durable.snapshot();}
     public long stagedBytes(NodeId id){return node(id).incoming.size();}
+    public DiskPhase diskPhase(NodeId id){return node(id).diskPhase;}
+    public void diskFault(NodeId id,DiskFault fault){node(id).nextFailure=Objects.requireNonNull(fault);log(id,"next disk fault="+fault);}
+    public void diskDelays(NodeId id,long write,long force,long publish) {
+        if(write<0 || force<0 || publish<0 || write>1_000_000_000_000L || force>1_000_000_000_000L || publish>1_000_000_000_000L)throw new IllegalArgumentException("Invalid disk delay");
+        var node=node(id);node.writeDelay=write;node.forceDelay=force;node.publishDelay=publish;log(id,"disk delays="+write+","+force+","+publish);
+    }
     public List<LogEntry> applied(NodeId id) { return List.copyOf(node(id).applied); }
     public Optional<LogPosition> propose(NodeId id,byte[] command) {
         Node node=node(id); if(!node.running)throw new IllegalStateException("Node crashed");
+        if(node.paused)return Optional.empty();
         var effects=deliver(node,new RaftEvent.Propose(command));
         return effects.stream().filter(Effect.ProposalQueued.class::isInstance).map(Effect.ProposalQueued.class::cast)
                 .map(p->new LogPosition(p.index(),p.term())).findFirst();
     }
     public boolean running(NodeId id) { return node(id).running; }
+    public boolean readyForProposal(NodeId id) {
+        var node=node(id);var status=node.core.status();
+        return node.running && !node.paused && status.role()==RaftNode.Role.LEADER && status.pendingPersist().isEmpty()
+                && !node.core.snapshotInProgress() && status.hardState().equals(status.durableState());
+    }
     public List<NodeId> leaders() {
         return nodes.values().stream().filter(node -> node.running && node.core.status().role() == RaftNode.Role.LEADER).map(node -> node.id).toList();
     }
     public Map<Long, NodeId> leadersByTerm() { return Collections.unmodifiableMap(new TreeMap<>(elected)); }
     public List<String> trace() { return List.copyOf(trace); }
+    public List<TraceEntry> traceEntries(){return recorder.entries();}
+    /** Client and scenario driver records belong to the same total order as internal effects. */
+    public void recordAction(String kind,Object payload){record(null,kind,payload);}
+    public void network(NodeId from,NodeId to,NetworkProfile profile) {
+        node(from);node(to);if(from.equals(to))throw new IllegalArgumentException("Peer link required");
+        profiles.put(new Link(from,to),Objects.requireNonNull(profile));record(from,"network-profile",Map.of("to",to,"profile",profile));
+    }
+    public boolean paused(NodeId id){return node(id).paused;}
+    public void pause(NodeId id) {
+        var node=node(id);if(!node.running || node.paused)throw new IllegalStateException("Node cannot be paused");
+        node.paused=true;log(id,"pause");
+    }
+    public void resume(NodeId id) {
+        var node=node(id);if(!node.running || !node.paused)throw new IllegalStateException("Node is not paused");
+        node.paused=false;log(id,"resume");
+        while(!node.mailbox.isEmpty()) {
+            var payload=node.mailbox.removeFirst();record(id,"pause-release",payload);
+            scheduleAfter(0,id,new Delivery.Resumed(node.incarnation,payload));
+        }
+    }
 
     public void isolate(NodeId id) {
         node(id);
@@ -177,6 +241,7 @@ public final class RaftSimulation {
         log(id, "isolate");
     }
     public void heal() { blocked.clear(); log(null, "heal network"); }
+    public void reliableNetwork(){profiles.clear();blocked.clear();log(null,"reset reliable network");}
     public void setLink(NodeId from,NodeId to,boolean enabled) {
         node(from);node(to); var link=new Link(from,to);
         if(enabled)blocked.remove(link); else blocked.add(link);
@@ -188,8 +253,12 @@ public final class RaftSimulation {
         Node node = node(id);
         if (!node.running) throw new IllegalStateException("Node already crashed");
         log(id, "crash persistPending=" + persistPending);
-        if (persistPending && node.pending != null) save(node, node.pending);
-        node.pending = null; node.running = false; node.nextFailure = DiskFailure.NONE;
+        if(persistPending && node.diskOperation!=null && node.diskPhase!=DiskPhase.PUBLISHED && node.diskPhase!=DiskPhase.RESTORING && node.diskPhase!=DiskPhase.FAILED) {
+            try {finishBeforeCrash(node);}catch(IOException failure){throw new IllegalStateException("Cannot publish before modeled crash",failure);}
+        }
+        node.pending=null;node.diskOperation=null;node.running=false;node.nextFailure=DiskFault.NONE;
+        node.paused=false;node.mailbox.clear();
+        node.incoming.reset();node.incomingMetadata=null;node.incomingComplete=false;
     }
     public void restart(NodeId id) {
         Node node = node(id);
@@ -197,24 +266,28 @@ public final class RaftSimulation {
         boot(node);
     }
     public void failNextPersist(NodeId id, boolean writeBeforeFailure) {
-        node(id).nextFailure = writeBeforeFailure ? DiskFailure.AFTER_WRITE : DiskFailure.BEFORE_WRITE;
+        node(id).nextFailure = writeBeforeFailure ? DiskFault.PUBLISH_FAILURE_AFTER : DiskFault.WRITE_FAILURE;
         log(id, "fail next persist afterWrite=" + writeBeforeFailure);
     }
 
     /** Test injection must respect the non-Byzantine model (e.g. duplicates of real/obsolete messages). */
     public void injectRpc(NodeId from, NodeId to, RaftRpc rpc, long delayNanos) {
         node(from); node(to); Objects.requireNonNull(rpc, "rpc");
-        scheduler.scheduleAfter(delayNanos, to, new Delivery.Rpc(from, rpc));
+        scheduleAfter(delayNanos, to, new Delivery.Rpc(from, rpc));
+        record(to,"inject-rpc",Map.of("from",from,"message",rpc,"delay",delayNanos));
         log(to, "inject RPC from=" + from + " message=" + rpc + " delay=" + delayNanos);
     }
     public void injectEvent(NodeId to, RaftEvent event, long delayNanos) {
         Node node = node(to); Objects.requireNonNull(event, "event");
-        scheduler.scheduleAfter(delayNanos, to, new Delivery.Input(node.incarnation, event));
+        scheduleAfter(delayNanos, to, new Delivery.Input(node.incarnation, event));
         log(to, "inject=" + event + " delay=" + delayNanos);
     }
 
     private void boot(Node node) {
-        node.incarnation = Math.incrementExact(node.incarnation); node.running = true; node.pending = null; node.nextFailure = DiskFailure.NONE;
+        try {node.durable=node.disk.recover();}catch(IOException failure){node.running=false;throw new IllegalStateException("Virtual disk recovery refused",failure);}
+        node.incarnation = Math.incrementExact(node.incarnation); node.running = true; node.pending = null; node.nextFailure = DiskFault.NONE;
+        node.diskOperation=null;node.diskPhase=DiskPhase.IDLE;
+        node.paused=false;node.mailbox.clear();
         long seed = seeds.nextLong();
         var config = new RaftConfig(node.id, voters, node.incarnation, timing.minElectionNanos(), timing.maxElectionNanos(), timing.heartbeatNanos(),maxAppendEntries);
         node.core = new RaftNode(config, node.durable, new SeededRandomSource(seed)); node.applied.clear();
@@ -225,36 +298,44 @@ public final class RaftSimulation {
             catch(IOException failure){throw new IllegalStateException("Invalid durable snapshot",failure);}
         }
         log(node.id, "boot incarnation=" + node.incarnation + " randomSeed=" + seed + " recovered=" + node.durable);
+        record(node.id,"boot",Map.of("incarnation",node.incarnation,"randomSeed",seed,"recovered",node.durable));
         deliver(node, new RaftEvent.Start());
     }
 
     private List<Effect> deliver(Node node, RaftEvent event) {
+        record(node.id,"input",event);
+        OperationId completed=switch(event) {
+            case RaftEvent.PersistCompleted e -> e.id();case RaftEvent.PersistFailed e -> e.id();case RaftEvent.SnapshotCreated e -> e.id();
+            case RaftEvent.SnapshotInstalled e -> e.id();case RaftEvent.SnapshotFailed e -> e.id();default -> null;
+        };
+        if(node.diskOperation!=null && node.diskOperation.id.equals(completed)) {
+            node.pending=null;node.diskOperation=null;if(node.diskPhase!=DiskPhase.FAILED)node.diskPhase=DiskPhase.IDLE;
+        }
         var effects=node.core.step(event);
         for (Effect effect : effects) {
             log(node.id, "effect=" + effect);
+            record(node.id,"effect",effect);
             switch (effect) {
-                case Effect.CreateSnapshot operation -> scheduleSnapshot(node,operation);
+                case Effect.CreateSnapshot operation -> beginDisk(node,operation);
                 case Effect.ReadSnapshotChunk operation -> scheduleSnapshot(node,operation);
                 case Effect.StageSnapshotChunk operation -> scheduleSnapshot(node,operation);
-                case Effect.InstallSnapshot operation -> scheduleSnapshot(node,operation);
-                case Effect.ScheduleTimer timer -> scheduler.scheduleAfter(timer.delayNanos(), node.id,
+                case Effect.InstallSnapshot operation -> beginDisk(node,operation);
+                case Effect.ScheduleTimer timer -> scheduleAfter(timer.delayNanos(), node.id,
                         new Delivery.Input(node.incarnation, new RaftEvent.TimerFired(timer.id(), timer.kind())));
                 case Effect.PersistBatch persist -> {
                     if (node.pending != null) throw new AssertionError("Concurrent storage writes at " + node.id);
-                    node.pending = persist;
-                    scheduler.scheduleAfter(timing.writeDelayNanos(), node.id, new Delivery.Write(node.incarnation, persist));
+                    node.pending=persist;node.disk.begin(persist);beginDisk(node,persist);
                 }
                 case Effect.SendRpc send -> {
                     checkDurableSend(node, send);
-                    if (!blocked.contains(new Link(node.id, send.to()))) scheduler.scheduleAfter(timing.rpcDelayNanos(), send.to(), new Delivery.Rpc(node.id, send.rpc()));
-                    else log(node.id, "drop outgoing to=" + send.to());
+                    sendNetwork(node,send);
                 }
                 case Effect.ApplyCommittedEntries apply -> {
                     if(apply.entries().getFirst().index()!=node.applied.size()+1L
                             || apply.entries().getLast().index()>node.durable.hardState().commitIndex()) {
                         throw new AssertionError("Invalid apply effect at "+node.id);
                     }
-                    scheduler.scheduleAfter(timing.applyDelayNanos(),node.id,new Delivery.Apply(node.incarnation,apply));
+                    scheduleAfter(timing.applyDelayNanos(),node.id,new Delivery.Apply(node.incarnation,apply));
                 }
                 case Effect.ProposalQueued ignored -> { }
                 case Effect.ProposalRejected ignored -> { }
@@ -312,23 +393,6 @@ public final class RaftSimulation {
             throw new AssertionError("Append before durable entry at "+node.id);
         }
     }
-    private void save(Node node, Effect.PersistBatch batch) {
-        HardState state=batch.state(), before=node.durable.hardState();
-        if (state.currentTerm() < before.currentTerm() || state.commitIndex() < before.commitIndex()
-                || (state.currentTerm() == before.currentTerm() && before.votedFor().isPresent()
-                    && !state.votedFor().equals(before.votedFor()))) {
-            throw new AssertionError("Invalid persisted metadata transition: " + node.durable + " -> " + state);
-        }
-        var entries=new ArrayList<>(node.durable.log());
-        if(batch.truncateFromIndex()>0) {
-            if(batch.truncateFromIndex()<=before.commitIndex() || batch.truncateFromIndex()>node.durable.lastLogIndex()+1) {
-                throw new AssertionError("Invalid durable truncate");
-            }
-            entries.subList(Math.toIntExact(batch.truncateFromIndex()-node.durable.base().index()-1),entries.size()).clear();
-        }
-        entries.addAll(batch.entries()); node.durable=new RaftState(state,entries,node.durable.snapshot()); log(node.id,"durable="+node.durable);
-    }
-
     private void checkSafety() {
         for (Node node : nodes.values()) {
             if(node.core==null)continue;
@@ -369,50 +433,115 @@ public final class RaftSimulation {
         var full=new ArrayList<>(node.snapshot.oraclePrefix().subList(0,Math.toIntExact(base)));full.addAll(node.core.log());return full;
     }
     private void scheduleSnapshot(Node node,Effect effect) {
-        scheduler.scheduleAfter(timing.writeDelayNanos(),node.id,new Delivery.Snapshot(node.incarnation,effect));
+        scheduleAfter(timing.writeDelayNanos(),node.id,new Delivery.Snapshot(node.incarnation,effect));
     }
     private void performSnapshot(Node node,Effect effect) {
-        OperationId id=switch(effect) {
-            case Effect.CreateSnapshot e -> e.id();case Effect.ReadSnapshotChunk e -> e.id();case Effect.StageSnapshotChunk e -> e.id();case Effect.InstallSnapshot e -> e.id();
-            default -> throw new AssertionError("Not a snapshot effect");
-        };
-        boolean publication=effect instanceof Effect.CreateSnapshot || effect instanceof Effect.InstallSnapshot;
-        var failure=publication?node.nextFailure:DiskFailure.NONE;if(publication)node.nextFailure=DiskFailure.NONE;
+        OperationId id=operationId(effect);
         RaftEvent completion;
         try {
-            if(failure==DiskFailure.BEFORE_WRITE)throw new IOException("Injected before snapshot publication");
             completion=switch(effect) {
-                case Effect.CreateSnapshot save -> {
-                    if(!(node.application instanceof SnapshotApplication application))throw new IllegalStateException("Snapshot-capable application required");
-                    byte[] bytes=application.capture(save.included());var metadata=SnapshotFormat.read(new ByteArrayInputStream(bytes)).metadata();
-                    if(!metadata.lastIncluded().equals(save.included()))throw new AssertionError("Wrong captured boundary");
-                    var prefix=List.copyOf(node.applied);snapshotOracles.put(metadata.sha256(),prefix);
-                    node.snapshot=new SnapshotData(metadata,bytes,prefix);
-                    node.durable=new RaftState(node.durable.hardState(),node.durable.log().stream().filter(e->e.index()>save.included().index()).toList(),Optional.of(metadata));
-                    yield new RaftEvent.SnapshotCreated(save.id(),metadata);
-                }
                 case Effect.ReadSnapshotChunk read -> {
                     if(node.snapshot==null || !node.snapshot.metadata().equals(read.metadata()))throw new IOException("Snapshot generation changed");
                     byte[] bytes=Arrays.copyOfRange(node.snapshot.bytes(),Math.toIntExact(read.offset()),(int)Math.min(read.offset()+SnapshotMetadata.MAX_CHUNK_BYTES,read.metadata().length()));
                     yield new RaftEvent.SnapshotChunkRead(read.id(),SnapshotChunk.of(read.metadata(),read.offset(),bytes));
                 }
                 case Effect.StageSnapshotChunk stage -> stage(node,stage);
-                case Effect.InstallSnapshot install -> {
-                    var metadata=install.state().snapshot().orElseThrow();
-                    if(!metadata.equals(node.incomingMetadata) || !node.incomingComplete)throw new IOException("Incomplete transfer");
-                    byte[] bytes=node.incoming.toByteArray();var prefix=Objects.requireNonNull(snapshotOracles.get(metadata.sha256()),"Missing snapshot oracle");
-                    node.snapshot=new SnapshotData(metadata,bytes,prefix);node.durable=install.state();
-                    ((SnapshotApplication)node.application).restore(bytes);node.applied.clear();node.applied.addAll(prefix);
-                    rememberCommitted(metadata.lastIncluded().index(),prefix);for(var entry:prefix) {
-                        var prior=appliedHistory.putIfAbsent(entry.index(),entry);if(prior!=null && !prior.equals(entry))throw new AssertionError("Installed prefix violates state-machine safety");
-                    }
-                    node.incoming.reset();node.incomingMetadata=null;node.incomingComplete=false;yield new RaftEvent.SnapshotInstalled(install.id());
-                }
-                default -> throw new AssertionError("Not a snapshot effect");
+                default -> throw new AssertionError("Publication must use disk phases");
             };
-            if(failure==DiskFailure.AFTER_WRITE)throw new IOException("Injected after snapshot publication");
         } catch(IOException invalid){completion=new RaftEvent.SnapshotFailed(id,invalid.toString());}
-        scheduler.scheduleAfter(timing.completionDelayNanos(),node.id,new Delivery.Input(node.incarnation,completion));
+        scheduleAfter(timing.completionDelayNanos(),node.id,new Delivery.Input(node.incarnation,completion));
+    }
+    private static OperationId operationId(Effect effect) {
+        return switch(effect) {
+            case Effect.PersistBatch e -> e.id();case Effect.CreateSnapshot e -> e.id();case Effect.ReadSnapshotChunk e -> e.id();case Effect.StageSnapshotChunk e -> e.id();case Effect.InstallSnapshot e -> e.id();
+            default -> throw new AssertionError("Not a disk effect");
+        };
+    }
+    private void beginDisk(Node node,Effect effect) {
+        if(node.diskOperation!=null)throw new AssertionError("Concurrent disk publication at "+node.id);
+        node.diskOperation=new DiskOperation(effect,node.nextFailure);node.nextFailure=DiskFault.NONE;node.diskPhase=DiskPhase.QUEUED;
+        schedulePhase(node,DiskPhase.BUFFERED,node.writeDelay<0?timing.writeDelayNanos():node.writeDelay);
+    }
+    private void schedulePhase(Node node,DiskPhase target,long delay) {
+        scheduleAfter(delay,node.id,new Delivery.Disk(node.incarnation,node.diskOperation.id,target));
+    }
+    private void performDiskPhase(Node node,DiskPhase target) {
+        var operation=node.diskOperation;log(node.id,"disk phase="+target+" id="+operation.id+" fault="+operation.fault);
+        try {
+            switch(target) {
+                case BUFFERED -> {
+                    if(operation.fault==DiskFault.WRITE_FAILURE || operation.fault==DiskFault.ENOSPC)throw new IOException("Injected "+operation.fault);
+                    if(operation.fault==DiskFault.FORCED_PARTIAL_TAIL) {
+                        if(operation.effect instanceof Effect.PersistBatch){node.disk.write(operation.id,7);node.disk.force(operation.id);}
+                        throw new IOException("Injected ENOSPC after partial forced tail");
+                    }
+                    if(operation.effect instanceof Effect.PersistBatch)node.disk.write(operation.id,Integer.MAX_VALUE);else prepareSnapshot(node,operation);
+                    node.diskPhase=DiskPhase.BUFFERED;schedulePhase(node,DiskPhase.FORCED,node.forceDelay);
+                }
+                case FORCED -> {
+                    if(operation.fault==DiskFault.FORCE_FAILURE_BEFORE)throw new IOException("Injected failure before force");
+                    if(operation.effect instanceof Effect.PersistBatch)node.disk.force(operation.id);
+                    node.diskPhase=DiskPhase.FORCED;
+                    if(operation.fault==DiskFault.FORCE_FAILURE_AFTER)throw new IOException("Injected failure after force");
+                    schedulePhase(node,DiskPhase.PUBLISHED,node.publishDelay);
+                }
+                case PUBLISHED -> {
+                    if(operation.fault==DiskFault.PUBLISH_FAILURE_BEFORE)throw new IOException("Injected failure before publication");
+                    publishDisk(node,operation);node.diskPhase=DiskPhase.PUBLISHED;
+                    if(operation.fault==DiskFault.PUBLISH_FAILURE_AFTER)throw new IOException("Injected failure after publication");
+                    if(operation.effect instanceof Effect.PersistBatch)completeDiskLater(node,new RaftEvent.PersistCompleted(operation.id));
+                    else if(operation.effect instanceof Effect.CreateSnapshot)completeDiskLater(node,new RaftEvent.SnapshotCreated(operation.id,node.snapshot.metadata()));
+                    else {
+                        node.diskPhase=DiskPhase.RESTORING;
+                        scheduleAfter(timing.applyDelayNanos(),node.id,new Delivery.Restore(node.incarnation,operation.id,node.snapshot));
+                    }
+                }
+                default -> throw new AssertionError("Invalid disk phase transition");
+            }
+        } catch(IOException failure){failDisk(node,failure);}
+    }
+    private void completeDiskLater(Node node,RaftEvent completion){scheduleAfter(timing.completionDelayNanos(),node.id,new Delivery.Input(node.incarnation,completion));}
+    private void failDisk(Node node,IOException failure) {
+        node.diskPhase=DiskPhase.FAILED;log(node.id,"disk failure="+failure);
+        completeDiskLater(node,node.diskOperation.effect instanceof Effect.PersistBatch?new RaftEvent.PersistFailed(node.diskOperation.id,failure.toString()):new RaftEvent.SnapshotFailed(node.diskOperation.id,failure.toString()));
+    }
+    private void prepareSnapshot(Node node,DiskOperation operation)throws IOException {
+        switch(operation.effect) {
+            case Effect.CreateSnapshot save -> {
+                if(!(node.application instanceof SnapshotApplication application))throw new IllegalStateException("Snapshot-capable application required");
+                byte[] bytes=application.capture(save.included());var metadata=SnapshotFormat.read(new ByteArrayInputStream(bytes)).metadata();
+                if(!metadata.lastIncluded().equals(save.included()))throw new AssertionError("Wrong captured boundary");
+                var prefix=List.copyOf(node.applied);snapshotOracles.put(metadata.sha256(),prefix);operation.candidate=new SnapshotData(metadata,bytes,prefix);
+                var target=new RaftState(node.durable.hardState(),node.durable.log().stream().filter(e->e.index()>save.included().index()).toList(),Optional.of(metadata));
+                operation.candidateWal=new VirtualWal(target);
+            }
+            case Effect.InstallSnapshot install -> {
+                var metadata=install.state().snapshot().orElseThrow();if(!metadata.equals(node.incomingMetadata) || !node.incomingComplete)throw new IOException("Incomplete transfer");
+                byte[] bytes=node.incoming.toByteArray();var prefix=Objects.requireNonNull(snapshotOracles.get(metadata.sha256()),"Missing snapshot oracle");
+                operation.candidate=new SnapshotData(metadata,bytes,prefix);operation.candidateWal=new VirtualWal(install.state());
+            }
+            default -> throw new AssertionError("Not a snapshot publication");
+        }
+    }
+    private void publishDisk(Node node,DiskOperation operation)throws IOException {
+        if(operation.effect instanceof Effect.PersistBatch)node.disk.publish(operation.id);
+        else {node.snapshot=Objects.requireNonNull(operation.candidate);node.disk=Objects.requireNonNull(operation.candidateWal);}
+        node.durable=node.disk.state();log(node.id,"durable="+node.durable);
+        record(node.id,"durable-state",node.durable);
+    }
+    private void restoreApplication(Node node,SnapshotData snapshot)throws IOException {
+        ((SnapshotApplication)node.application).restore(snapshot.bytes());node.applied.clear();node.applied.addAll(snapshot.oraclePrefix());
+        rememberCommitted(snapshot.metadata().lastIncluded().index(),snapshot.oraclePrefix());for(var entry:snapshot.oraclePrefix()) {
+            var prior=appliedHistory.putIfAbsent(entry.index(),entry);if(prior!=null && !prior.equals(entry))throw new AssertionError("Installed prefix violates state-machine safety");
+        }
+        node.incoming.reset();node.incomingMetadata=null;node.incomingComplete=false;
+    }
+    /** Explicit legacy crash(true) choice: finish publication before the crash, without delivering completion. */
+    private void finishBeforeCrash(Node node)throws IOException {
+        var operation=node.diskOperation;
+        if(operation.effect instanceof Effect.PersistBatch){node.disk.write(operation.id,Integer.MAX_VALUE);node.disk.force(operation.id);}
+        else if(operation.candidate==null)prepareSnapshot(node,operation);
+        publishDisk(node,operation);node.diskPhase=DiskPhase.PUBLISHED;
     }
     private RaftEvent.SnapshotChunkStaged stage(Node node,Effect.StageSnapshotChunk stage)throws IOException {
         var chunk=stage.chunk();
@@ -442,5 +571,29 @@ public final class RaftSimulation {
         if (node == null) throw new IllegalArgumentException("Unknown node: " + id);
         return node;
     }
-    private void log(NodeId id, String action) { trace.add(scheduler.nowNanos() + " " + (id == null ? "*" : id.value()) + " " + action); }
+    private void scheduleAfter(long delay,NodeId to,Delivery payload) {
+        if(scheduler.pendingEvents()>=20_000)throw new IllegalStateException("Scheduler event budget exhausted");
+        long order=scheduler.nextInsertionOrder();scheduler.scheduleAfter(delay,to,payload);
+        record(to,"schedule",Map.of("at",Math.addExact(nowNanos(),delay),"order",order,"delivery",payload));
+    }
+    private void sendNetwork(Node node,Effect.SendRpc send) {
+        var link=new Link(node.id,send.to());
+        if(blocked.contains(link)){record(node.id,"partition-drop",send);return;}
+        var profile=profiles.get(link);
+        if(profile!=null && networkRandom.nextInt(10_000)<profile.dropBasisPoints()){record(node.id,"network-drop",send);return;}
+        long delay=profile==null?timing.rpcDelayNanos():networkRandom.nextLong(profile.minDelayNanos(),profile.maxDelayNanos()+1);
+        boolean duplicate=profile!=null && networkRandom.nextInt(10_000)<profile.duplicateBasisPoints();
+        record(node.id,"network-send",Map.of("to",send.to(),"message",send.rpc(),"delay",delay));
+        scheduleAfter(delay,send.to(),new Delivery.Rpc(node.id,send.rpc()));
+        if(duplicate) {
+            long second=networkRandom.nextLong(profile.minDelayNanos(),profile.maxDelayNanos()+1);
+            record(node.id,"network-duplicate",Map.of("to",send.to(),"message",send.rpc(),"delay",second));
+            scheduleAfter(second,send.to(),new Delivery.Rpc(node.id,send.rpc()));
+        }
+    }
+    private void record(NodeId id,String kind,Object payload){recorder.add(nowNanos(),activeOrder,kind,id==null?"*":id.value(),payload);}
+    private void log(NodeId id, String action) {
+        trace.add(scheduler.nowNanos() + " " + (id == null ? "*" : id.value()) + " " + action);
+        record(id,"note",action);
+    }
 }

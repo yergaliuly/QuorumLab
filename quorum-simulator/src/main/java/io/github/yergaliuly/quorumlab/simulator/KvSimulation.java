@@ -31,7 +31,12 @@ public final class KvSimulation {
     }
     public RaftSimulation raft() { return raft; }
     public KvImage image(NodeId node) { return applications.get(node).state.image(); }
-    public List<HistoryOperation> history() { return List.copyOf(history); }
+    public List<HistoryOperation> history() {
+        var complete=new ArrayList<>(history);
+        pending.values().stream().filter(t->t.position().isPresent()).sorted(Comparator.comparingLong(Ticket::id))
+                .forEach(t->complete.add(HistoryOperation.pending(t.id(),t.invokedAt(),t.command())));
+        return List.copyOf(complete);
+    }
     private Consumer<LogEntry> newApplication(NodeId node) {
         var app=new Application(maxSessions); applications.put(node,app);
         return new SnapshotApplication() {
@@ -46,6 +51,8 @@ public final class KvSimulation {
     }
     public Ticket submit(NodeId node,KvCommand command) {
         byte[] bytes=CommandCodec.encode(command); var status=raft.status(node);
+        long id=++sequence,invoked=++historyTime;
+        raft.recordAction("client-invoke",Map.of("id",id,"invokedAt",invoked,"node",node,"command",command,"bytes",bytes));
         Optional<LogPosition> position=Optional.empty(); Optional<ClientReply.Retry> rejection=Optional.empty();
         if(!raft.running(node) || status.role()==RaftNode.Role.FAILED)rejection=Optional.of(retry(ClientReply.Reason.NO_QUORUM,status));
         else if(status.role()!=RaftNode.Role.LEADER)rejection=Optional.of(retry(ClientReply.Reason.NOT_LEADER,status));
@@ -53,14 +60,17 @@ public final class KvSimulation {
             position=raft.propose(node,bytes);
             if(position.isEmpty())rejection=Optional.of(retry(ClientReply.Reason.BUSY,status));
         }
-        var ticket=new Ticket(++sequence,++historyTime,node,raft.incarnation(node),command,position,rejection);
+        var ticket=new Ticket(id,invoked,node,raft.incarnation(node),command,position,rejection);
         pending.put(ticket.id(),ticket); return ticket;
     }
     public ClientReply execute(NodeId node,KvCommand command,int steps,boolean loseResponse) { return await(submit(node,command),steps,loseResponse); }
     public ClientReply await(Ticket ticket,int steps,boolean loseResponse) {
         if(steps<0)throw new IllegalArgumentException("Negative event budget");
         if(pending.get(ticket.id())!=ticket)throw new IllegalArgumentException("Unknown or already answered ticket");
-        if(ticket.rejection().isPresent()) { pending.remove(ticket.id()); return ticket.rejection().get(); }
+        if(ticket.rejection().isPresent()) {
+            pending.remove(ticket.id());var rejected=ticket.rejection().get();
+            raft.recordAction("client-result",Map.of("id",ticket.id(),"reply",rejected,"admitted",false));return rejected;
+        }
         ClientReply response=null;
         for(int delivered=0;delivered<=steps;delivered++) {
             response=inspect(ticket);
@@ -71,6 +81,7 @@ public final class KvSimulation {
         pending.remove(ticket.id());
         if(response instanceof ClientReply.Completed completed)history.add(HistoryOperation.completed(ticket.id(),ticket.invokedAt(),++historyTime,ticket.command(),completed.result()));
         else history.add(HistoryOperation.pending(ticket.id(),ticket.invokedAt(),ticket.command()));
+        raft.recordAction("client-result",Map.of("id",ticket.id(),"reply",response,"admitted",true,"lostResponse",loseResponse));
         return response;
     }
     private ClientReply inspect(Ticket ticket) {

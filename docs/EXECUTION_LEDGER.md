@@ -10,8 +10,8 @@
 | M3 | PR #7 merged 005ed0f; PR/push CI success, main run 46624778212 success, Ubuntu/Windows |
 | M4 | Завершён: PR #8 merged 3173d82; PR 46628902768 / push 46628795985 / main 46630226676 success Ubuntu/Windows. Linux 335/335, Windows 302+19 skips |
 | M5 | Завершён: PR #9 merged 4fa9570; PR 46637890218/push 46637802773/main 46639066712 success Windows/Ubuntu (Docker steps success). Local: Windows318+24, ext4356/356 + Docker1/1, Compose smoke |
-| M6 | Local gate пройден в feat/m6-snapshots: Windows348+41, ext4431/431, Docker1/1; storage/core/protocol/runtime/simulator/crash matrix готовы. Следующий шаг — один PR, exact-head CI, merge/main CI |
-| M7 | Далее: полный trace/fault/replay contract, 10 regression scripts, 100 PR seeds, фактические 10 000 nightly seeds |
+| M6 | Завершён: commit83d934c/PR10/mergee1c4629, PR46649692131/push46649681673/main46650404395 success Ubuntu/Windows/Docker. Windows348+41, ext4431/431, Docker1/1 |
+| M7 | Local gates пройдены: Windows416+41 skips, ext4499/499, jqwik100 distinct seeds, ten full replay traces, actual10000/10000 campaign279242ms. Далее exact-head PR/CI/merge; feat/m7-chaos-lab |
 | M8 | Далее: внешний Porcupine checker, T01–T18, multiprocess/network/disk checks, coverage и реальные benchmark artifacts |
 | M9 | Далее: React/TypeScript dashboard, docs/demo script/video, независимая воспроизводимость |
 
@@ -80,3 +80,22 @@ Ruling: jqwik 1.9.3 — test-only, EPL-2.0; 1.10.x не выбирается и�
 - Negative probes early-ack и vote-during-install реально сделали два targeted tests RED. Guards восстановлены, final uncached Windows/Linux прошли. Ошибка cleanup incoming.tmp исправлена с regression; storage/codec/index/protocol изменения проверены.
 - Проверены 181 files source manifest, 129 executable/config files с checkout и 184 local links до финальных документационных дополнений. Исходное ТЗ/контекст не изменялись. После final builds меняется только documentation; перед commit hashes/links проверяются ещё раз.
 - [ADR-008](adr/0008-snapshot-generations-and-installation.md) фиксирует implementation decisions, [SNAPSHOTS](SNAPSHOTS.md) — учебные темы и пример cached CAS. Remote gate пока не заявлен. M7–M9 остаются активной задачей; physical power loss не проверен.
+
+## M6 remote gate / M7 start
+
+M6 commit `83d934c9918722dccebf54e12690836eeea4a5ec`, PR #10, merge `e1c46292c1cc2df75341913b84aa19933be5a4a9`. PR46649692131/push46649681673/main46650404395 completed/success; проверены оба OS jobs и успешные Ubuntu Docker build/test steps. Перед merge head совпал, CLEAN, comments/reviews/reviewRequests отсутствовали. Финальный manifest181/code129/local links193 проверен до commit. Ветка M7 создана от merge.
+
+M7 plan: [2026-12-01-m7-chaos-lab](superpowers/plans/2026-12-01-m7-chaos-lab.md); workspace `.superpowers/sdd/2026-12-01-m7-chaos-lab/` создан skill script и self-ignored. Ruling: расширить existing simulator отдельными phases и byte WAL model; это контрактная модель, не эмулятор Linux filesystem. Успешный mass campaign сохраняет summaries/hashes; failures и ten regression cases — full trace/history/manifest/checker artifacts.
+
+Task1 частично: VirtualWal + 8 portable tests. Сначала compile RED absent class, затем targeted `:quorum-storage:test --tests '*VirtualWalTest' --no-build-cache` GREEN. Проверены lost buffer, forced unpublished tail, published batch без completion, partial forced record, corruption published vs tail, snapshot-relative replay, vote/operation ID validation. Recovery декодирует actual forced bytes через WalCodec/WalState, а не возвращает заранее вычисленный ожидаемый state. Scheduler integration ещё не сделана. Логи tmp/m7-virtual-wal-{red,green}.log. Модель power loss не является hardware evidence.
+
+## M7 final local gate
+
+- VirtualWal8 + simulator60 new JUnit invocations: phases, network/pause, immutable complete trace, typed scenario, exact replay, failure artifacts, budget handling, ten saved regression cases and jqwik property. Full simulator102 cases passes; property additionally performs 100/100 distinct seeds in EXHAUSTIVE mode, not counted as 100 separate JUnit cases.
+- Windows final clean test build --no-build-cache SUCCESS: 457 registered / 416 non-skipped / 41 Linux skips, failures/errors0, 51 suites, 64 tasks executed. tmp/m7-windows-final.log.
+- Fresh ext4 scripts/test-wsl.sh run-6AffVo9C SUCCESS: 499/499, failures/errors/skips0, 51 suites, 53 executed/11 up-to-date tasks. Windows/JAR-recorded fixtures replayed identically on Linux/class directories. Production/config hashes are checked before commit.
+- Actual campaign seeds0..9999: 10000/10000 PASS, 279242ms, class fingerprint138b36916ddaad452652191e362e13b24152131880093bfd42cb8552d94dd336. Unique contiguous seeds verified, ten families1000 each; raw summary/rows preserved in docs/evidence/m7. Budget1800s was not exhausted. Initial100seed CLI smoke passed separately in3839ms.
+- Negative probe: temporarily removed VirtualWal complete-forced-publication guard; targeted test RED (expected IllegalStateException, no exception). Guard restored exactly before final Windows build; ext4 snapshot already contains restored/original guard. tmp/m7-publication-negative.log. Replay tests also reject changed trace/action even with updated manifest digests.
+- Review found test-phase assumption (300 events could stop before durable self-vote): wait for persistence before checking vote. Runtime core did not change. Actual jackson-annotations version2.21 now read from package metadata; databind/core2.21.9. JSON/JSONL use LF for cross-OS hashes; generated fixtures collapse in GitHub diff.
+- No live node/transport/FileWal behavior changed in M7; local Docker M6 regression remains its evidence, mandatory Docker job runs again in PR CI. actionlint passes for build/nightly workflows. Remote M7 gate pending; full v1 goal remains M8–M9.
+- Learning topics: explicit disk boundaries, FIFO pause/incarnation, seeded network choices, full canonical payload/base64, build fingerprint vs Git provenance, unknown outcomes, MATCH vs PASS, exhaustive generators and honest campaign counts. docs/CHAOS_LAB.md and ADR-009 explain actual implementation.

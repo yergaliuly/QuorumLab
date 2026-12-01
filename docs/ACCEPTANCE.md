@@ -324,3 +324,21 @@ M5 PR #9 merged `4fa9570c71a88f9c9fad1a5984a647c83dd6ed72`; PR/push/main runs 46
 | Docker regression | DockerClusterTest 1/1 SUCCESS, 16.636s, image401790fe31b3/run-irf6VbVs; kill/majority loss/restart/dedup/non-root/disk failure. 77 production/config inputs совпадают с final code |
 
 75 новых обычных invocations + 356 прежних = 431 Linux cases; generated trials и сценарии внутри cases не добавляются к счётчику. Логи tmp/m6-*.log; final snapshot source.sha256/environment.txt/build.log/XML — `/home/amateru/quorumlab-lab/runs/run-5mVcUeJJ/`. После final build менялась только документация. T-14/T-15 и snapshot-части T-09/T-10/T-18 локально пройдены. Полный fault campaign, external checker, benchmarks и dashboard остаются M7–M9. Remote M6 gate ещё ожидается; physical power loss не заявлен.
+
+M6 remote gate: [PR #10](https://github.com/yergaliuly/QuorumLab/pull/10), commit83d934c, mergee1c4629. PR46649692131 / push46649681673 / main46650404395 completed/success; Ubuntu/Windows build/test и Ubuntu Docker steps success. M6 завершён; M7 продолжается в новой ветке.
+
+## M7 local gate, 1 декабря 2026
+
+| Требование / gate | Фактическое свидетельство |
+|---|---|
+| FR-12, S-02/S-08 | VirtualWalTest8 + VirtualDiskSimulationTest16: buffered/forced/published/completion, partial tail, ENOSPC/force/publication failure, snapshot publication/restore-before-ack |
+| Network/node faults | NetworkFaultTest6: probabilistic drop/duplicate/reorder, directed partition, paused FIFO/incarnation, crash cleanup; прежние safety oracles исполняются после событий |
+| FR-13 / NFR-05 / T-16 | TracePayloadTest3 + ReplayTest7 + ScenarioHistoryTest3; полные bytes, exact event/history/checker/state comparison, foreign build/schema/digest/action/trace rejection, saved failure reproduction |
+| PR gate | ChaosPropertyTest: jqwik EXHAUSTIVE 100 tries/100 checks, seeds0..99; ChaosRegressionTest10 full saved traces. ChaosScenariosTest10 дополнительно проверяет completed operations/checker каждой семьи |
+| Campaign accounting | ChaosCampaignTest4: actual rows/counts/checksums, отказ overwrite, incomplete budget и INCONCLUSIVE сохраняются отдельно; CLI invalid options не исполняются |
+| Nightly-sized local gate | Реально 10000/10000 seeds0..9999 PASS за279242ms, ten families1000 each. [Raw summary/rows](evidence/m7/README.md), fingerprint138b36916ddaad452652191e362e13b24152131880093bfd42cb8552d94dd336; это локальный прогон, не заявление об уже выполненном GitHub nightly |
+| Negative probe | Удаление guard complete+forced перед VirtualWal publication сделало targeted test RED; guard восстановлен до final Windows build. Изменённая trace с пересчитанным SHA всё равно отвергается exact replay |
+| Windows final | clean test build --no-build-cache SUCCESS:457 registered /416 non-skipped /41 Linux skips, failures/errors0,51 suites,64 executed tasks |
+| Fresh WSL/ext4 | run-6AffVo9C SUCCESS:499/499, failures/errors/skips0,51 suites,53 executed/11 up-to-date. Full fixtures из Windows/JAR совпали на Linux/class directories |
+
+68 новых обычных invocations +431 M6 =499 Linux cases. jqwik100 generated trials не считаются сотней отдельных JUnit cases. [CHAOS_LAB](CHAOS_LAB.md) и [ADR-009](adr/0009-deterministic-chaos-and-replay.md) объясняют модель и границы. Runtime/FileWal/transport behavior M7 не меняет; Docker gate снова выполнит PR CI. Локальная модель не является hardware power-loss тестом. Remote M7 gate пока ожидается; M8 external checker/real faults/benchmarks и M9 dashboard/demo ещё не закрыты.
