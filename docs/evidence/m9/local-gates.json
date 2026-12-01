@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "status": "LOCAL_GATES_PASS_HUMAN_AND_REMOTE_PENDING",
+  "branch": "feat/m9-showcase",
+  "baseCommit": "e5b042e738b37c195d84243f3ebb517f32020819",
+  "snapshot": "run-4fKUtwNJ",
+  "sourceManifestSha256": "7e20fa2eb4134ec45c6386e44cad37eb37ec32b045cf1ecbdc26ea105558afe8",
+  "sourceComparison": {
+    "files": 286,
+    "mismatches": 0,
+    "scope": "Java/source/build/CI/scripts/dashboard code; documentation evidence added after run"
+  },
+  "windows": {
+    "registered": 486,
+    "passed": 444,
+    "skippedLinuxOnly": 42,
+    "suites": 63,
+    "failures": 0,
+    "errors": 0,
+    "executedTasks": 82
+  },
+  "linux": {
+    "registered": 528,
+    "passed": 528,
+    "skipped": 0,
+    "suites": 63,
+    "failures": 0,
+    "errors": 0
+  },
+  "docker": {
+    "tests": 6,
+    "suites": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "scope": "M8 real faults5 plus new M9 HTTP demo1"
+  },
+  "external": {
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "scope": "100 independently cross-checked histories plus negative/unknown cases"
+  },
+  "coreCoverage": {
+    "coveredLines": 463,
+    "totalLines": 466,
+    "coveredBranches": 564,
+    "totalBranches": 656,
+    "thresholdsPassed": true
+  },
+  "ui": {
+    "tests": 10,
+    "typecheck": "PASS",
+    "productionBuild": "PASS",
+    "npmCi": "PASS",
+    "auditVulnerabilities": 0,
+    "browserVisualAcceptance": "PENDING"
+  },
+  "standaloneDemo": {
+    "steps": 15,
+    "outcome": "PASS",
+    "historyOperations": 8,
+    "unknownOperations": 2,
+    "porcupine": "Ok",
+    "revisionPruning": "observed-mutations-and-reads-v2",
+    "exactReplaySeeds": 10,
+    "result": "demo/demo-result.json"
+  },
+  "video": {
+    "kind": "Data-driven visualization of actual execution; not browser screen recording",
+    "frames": 17,
+    "durationSeconds": 144,
+    "width": 1600,
+    "height": 900,
+    "codec": "h264",
+    "pixelFormat": "yuv420p",
+    "sha256": "d6ac911e8f59974ff31ee51bb313f2fef433428ad9abb348bc353e8c8f1f3aa5",
+    "frameContactSheetInspected": true
+  },
+  "negativeStartupGuard": {
+    "exitCode": 2,
+    "phase": "unfinished fresh snapshot",
+    "dockerStarted": false
+  },
+  "review": {
+    "method": "self review, one agent per user preference",
+    "fixed": "abrupt Error could previously produce DONE; now normal completion is required, regression RED then GREEN",
+    "knownUnresolvedCriticalOrImportant": 0
+  },
+  "humanAcceptance": "First browser run passed with startup assistance; dark redesign accepted, copy reduction delivered; see human-review.md",
+  "remoteCi": "PENDING",
+  "subsequentChanges": "See usability-gates.json for IPv4 launcher and dark guided UI updates. Original run4f evidence remains historical."
+}

@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "version": "1.0.0",
+  "snapshot": "run-QcQGGGuE",
+  "manifestSha256": "2743ec7d8c911acca4c35726f7954c8c9fc84292481d3a6e1cb4c7d79ddf0c61",
+  "windows": {
+    "suites": 63,
+    "tests": 486,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 42,
+    "passed": 444
+  },
+  "linux": {
+    "suites": 63,
+    "tests": 528,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 528
+  },
+  "docker": {
+    "suites": 4,
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 6
+  },
+  "external": {
+    "suites": 1,
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 2
+  },
+  "coreCoverage": {
+    "BRANCH": {
+      "covered": 564,
+      "missed": 92
+    },
+    "LINE": {
+      "covered": 463,
+      "missed": 3
+    }
+  },
+  "httpDemo": {
+    "outcome": "PASS",
+    "steps": 15,
+    "ui": "served built assets over HTTP; no browser/visual check"
+  },
+  "ui": {
+    "tests": 18,
+    "typecheck": "PASS",
+    "build": "PASS",
+    "platforms": [
+      "Windows",
+      "WSL Linux"
+    ]
+  },
+  "human": "Accepted interface and both tabs; first launch assistance documented separately",
+  "remote": "PENDING",
+  "sourceComparison": {
+    "codeBuildScriptsFiles": 220,
+    "mismatches": [],
+    "excludes": "documentation and generated outputs"
+  }
+}

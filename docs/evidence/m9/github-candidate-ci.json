@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "run": 46710113352,
+  "head": "0af1aa26e17aef675393f0629cef07c2b619bb54",
+  "event": "pull_request",
+  "conclusion": "success",
+  "jobs": {
+    "ubuntu-latest": {
+      "test": {
+        "suites": 63,
+        "tests": 528,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "dockerTest": {
+        "suites": 4,
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "externalTest": {
+        "suites": 1,
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "windows-latest": {
+      "test": {
+        "suites": 63,
+        "tests": 486,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 42
+      }
+    }
+  }
+}

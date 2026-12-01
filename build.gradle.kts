@@ -16,7 +16,7 @@ extensions.configure<JacocoPluginExtension> { toolVersion = "0.8.16" }
 
 allprojects {
     group = "io.github.yergaliuly.quorumlab"
-    version = "0.1.0-SNAPSHOT"
+    version = "1.0.0"
 }
 
 subprojects {

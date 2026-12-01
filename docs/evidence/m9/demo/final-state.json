@@ -1,0 +1,379 @@
+{
+  "live" : true,
+  "lastValue" : "200",
+  "nodes" : [ {
+    "id" : "n0",
+    "observedAt" : "2026-12-01T17:13:01.446016187Z",
+    "online" : true,
+    "status" : {
+      "nodeId" : "n0",
+      "clusterId" : "fault-94666b25-e3b0-4388-9a80-4a1bfa5596eb",
+      "incarnation" : 3,
+      "role" : "FOLLOWER",
+      "term" : 5,
+      "leaderId" : "n1",
+      "commitIndex" : 10,
+      "lastApplied" : 10,
+      "lastLogIndex" : 10,
+      "snapshotIndex" : 0,
+      "snapshotTerm" : 0,
+      "snapshotBytes" : 0,
+      "retainedEntries" : 10,
+      "snapshotInProgress" : false,
+      "pendingClients" : 0,
+      "failure" : "",
+      "queueDepth" : 0,
+      "queueCapacity" : 8192,
+      "rpcSent" : 10,
+      "rpcReceived" : 10,
+      "rpcFailed" : 0,
+      "rpcDropped" : 0,
+      "rpcInFlight" : 0,
+      "rpcSentPayloadBytes" : 1300,
+      "rpcReceivedPayloadBytes" : 1349,
+      "walIo" : {
+        "readBytes" : 1295,
+        "writtenBytes" : 657,
+        "fileForce" : {
+          "count" : 13,
+          "failures" : 0,
+          "totalNanos" : 34538426,
+          "maxNanos" : 4106595,
+          "buckets" : [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
+        },
+        "directoryForce" : {
+          "count" : 7,
+          "failures" : 0,
+          "totalNanos" : 21792896,
+          "maxNanos" : 4463753,
+          "buckets" : [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 5, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
+        }
+      },
+      "walPersistLatency" : {
+        "count" : 6,
+        "failures" : 0,
+        "totalNanos" : 62125062,
+        "maxNanos" : 10801198,
+        "buckets" : [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
+      },
+      "process" : {
+        "cpuNanos" : 2090000000,
+        "rssBytes" : 166649856,
+        "heapUsedBytes" : 15505640,
+        "heapMaxBytes" : 268435456
+      },
+      "admissionRejected" : 0,
+      "walWrites" : 6,
+      "walNanos" : 62125062,
+      "walFailures" : 0,
+      "completedRequests" : 0,
+      "snapshotCreatedCount" : 0,
+      "snapshotInstalledCount" : 0,
+      "snapshotNanos" : 0,
+      "snapshotFailures" : 0,
+      "snapshotReceivedBytes" : 0,
+      "httpRequests" : 50,
+      "httpNanos" : 110105799
+    }
+  }, {
+    "id" : "n1",
+    "observedAt" : "2026-12-01T17:13:01.450515427Z",
+    "online" : true,
+    "status" : {
+      "nodeId" : "n1",
+      "clusterId" : "fault-94666b25-e3b0-4388-9a80-4a1bfa5596eb",
+      "incarnation" : 2,
+      "role" : "LEADER",
+      "term" : 5,
+      "leaderId" : "n1",
+      "commitIndex" : 10,
+      "lastApplied" : 10,
+      "lastLogIndex" : 10,
+      "snapshotIndex" : 0,
+      "snapshotTerm" : 0,
+      "snapshotBytes" : 0,
+      "retainedEntries" : 10,
+      "snapshotInProgress" : false,
+      "pendingClients" : 0,
+      "failure" : "",
+      "queueDepth" : 0,
+      "queueCapacity" : 8192,
+      "rpcSent" : 16,
+      "rpcReceived" : 16,
+      "rpcFailed" : 0,
+      "rpcDropped" : 0,
+      "rpcInFlight" : 0,
+      "rpcSentPayloadBytes" : 2194,
+      "rpcReceivedPayloadBytes" : 2096,
+      "walIo" : {
+        "readBytes" : 1793,
+        "writtenBytes" : 657,
+        "fileForce" : {
+          "count" : 13,
+          "failures" : 0,
+          "totalNanos" : 30833380,
+          "maxNanos" : 3278706,
+          "buckets" : [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
+        },
+        "directoryForce" : {
+          "count" : 7,
+          "failures" : 0,
+          "totalNanos" : 19094614,
+          "maxNanos" : 8748927,
+          "buckets" : [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 3, 2, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
+        }
+      },
+      "walPersistLatency" : {
+        "count" : 6,
+        "failures" : 0,
+        "totalNanos" : 56181703,
+        "maxNanos" : 18654657,
+        "buckets" : [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
+      },
+      "process" : {
+        "cpuNanos" : 2160000000,
+        "rssBytes" : 166068224,
+        "heapUsedBytes" : 16335680,
+        "heapMaxBytes" : 268435456
+      },
+      "admissionRejected" : 0,
+      "walWrites" : 6,
+      "walNanos" : 56181703,
+      "walFailures" : 0,
+      "completedRequests" : 1,
+      "snapshotCreatedCount" : 0,
+      "snapshotInstalledCount" : 0,
+      "snapshotNanos" : 0,
+      "snapshotFailures" : 0,
+      "snapshotReceivedBytes" : 0,
+      "httpRequests" : 50,
+      "httpNanos" : 134672145
+    }
+  }, {
+    "id" : "n2",
+    "observedAt" : "2026-12-01T17:13:01.454621151Z",
+    "online" : true,
+    "status" : {
+      "nodeId" : "n2",
+      "clusterId" : "fault-94666b25-e3b0-4388-9a80-4a1bfa5596eb",
+      "incarnation" : 2,
+      "role" : "FOLLOWER",
+      "term" : 5,
+      "leaderId" : "n1",
+      "commitIndex" : 10,
+      "lastApplied" : 10,
+      "lastLogIndex" : 10,
+      "snapshotIndex" : 0,
+      "snapshotTerm" : 0,
+      "snapshotBytes" : 0,
+      "retainedEntries" : 10,
+      "snapshotInProgress" : false,
+      "pendingClients" : 0,
+      "failure" : "",
+      "queueDepth" : 0,
+      "queueCapacity" : 8192,
+      "rpcSent" : 10,
+      "rpcReceived" : 10,
+      "rpcFailed" : 0,
+      "rpcDropped" : 0,
+      "rpcInFlight" : 0,
+      "rpcSentPayloadBytes" : 1300,
+      "rpcReceivedPayloadBytes" : 1349,
+      "walIo" : {
+        "readBytes" : 1191,
+        "writtenBytes" : 657,
+        "fileForce" : {
+          "count" : 13,
+          "failures" : 0,
+          "totalNanos" : 41095210,
+          "maxNanos" : 4361509,
+          "buckets" : [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 10, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
+        },
+        "directoryForce" : {
+          "count" : 7,
+          "failures" : 0,
+          "totalNanos" : 19047472,
+          "maxNanos" : 4019400,
+          "buckets" : [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
+        }
+      },
+      "walPersistLatency" : {
+        "count" : 6,
+        "failures" : 0,
+        "totalNanos" : 64077405,
+        "maxNanos" : 12335492,
+        "buckets" : [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
+      },
+      "process" : {
+        "cpuNanos" : 2040000000,
+        "rssBytes" : 164614144,
+        "heapUsedBytes" : 15718840,
+        "heapMaxBytes" : 268435456
+      },
+      "admissionRejected" : 0,
+      "walWrites" : 6,
+      "walNanos" : 64077405,
+      "walFailures" : 0,
+      "completedRequests" : 0,
+      "snapshotCreatedCount" : 0,
+      "snapshotInstalledCount" : 0,
+      "snapshotNanos" : 0,
+      "snapshotFailures" : 0,
+      "snapshotReceivedBytes" : 0,
+      "httpRequests" : 46,
+      "httpNanos" : 104688974
+    }
+  } ],
+  "history" : [ {
+    "id" : 0,
+    "call" : 1,
+    "return" : 2,
+    "command" : {
+      "operation" : "PUT",
+      "key" : "account/A",
+      "valueBase64" : "MTAw",
+      "expectedRevision" : 0,
+      "request" : {
+        "clientId" : "fe7f7680-c0cf-41fb-bd7c-e605274d0ab9",
+        "sequence" : 1
+      }
+    },
+    "result" : {
+      "code" : "OK",
+      "revision" : 2,
+      "valueBase64" : null
+    }
+  }, {
+    "id" : 1,
+    "call" : 3,
+    "return" : 4,
+    "command" : {
+      "operation" : "GET",
+      "key" : "account/A",
+      "valueBase64" : "",
+      "expectedRevision" : 0,
+      "request" : null
+    },
+    "result" : {
+      "code" : "OK",
+      "revision" : 2,
+      "valueBase64" : "MTAw"
+    }
+  }, {
+    "id" : 2,
+    "call" : 5,
+    "return" : 6,
+    "command" : {
+      "operation" : "GET",
+      "key" : "account/A",
+      "valueBase64" : "",
+      "expectedRevision" : 0,
+      "request" : null
+    },
+    "result" : {
+      "code" : "OK",
+      "revision" : 2,
+      "valueBase64" : "MTAw"
+    }
+  }, {
+    "id" : 3,
+    "call" : 7,
+    "return" : null,
+    "command" : {
+      "operation" : "PUT",
+      "key" : "account/A",
+      "valueBase64" : "MjAw",
+      "expectedRevision" : 0,
+      "request" : {
+        "clientId" : "b2fdfc45-3489-4e68-a33f-53c84d75ee4d",
+        "sequence" : 1
+      }
+    },
+    "result" : null
+  }, {
+    "id" : 4,
+    "call" : 8,
+    "return" : null,
+    "command" : {
+      "operation" : "GET",
+      "key" : "account/A",
+      "valueBase64" : "",
+      "expectedRevision" : 0,
+      "request" : null
+    },
+    "result" : null
+  }, {
+    "id" : 5,
+    "call" : 9,
+    "return" : 10,
+    "command" : {
+      "operation" : "PUT",
+      "key" : "account/A",
+      "valueBase64" : "MjAw",
+      "expectedRevision" : 0,
+      "request" : {
+        "clientId" : "b2fdfc45-3489-4e68-a33f-53c84d75ee4d",
+        "sequence" : 1
+      }
+    },
+    "result" : {
+      "code" : "OK",
+      "revision" : 7,
+      "valueBase64" : null
+    }
+  }, {
+    "id" : 6,
+    "call" : 11,
+    "return" : 12,
+    "command" : {
+      "operation" : "GET",
+      "key" : "account/A",
+      "valueBase64" : "",
+      "expectedRevision" : 0,
+      "request" : null
+    },
+    "result" : {
+      "code" : "OK",
+      "revision" : 7,
+      "valueBase64" : "MjAw"
+    }
+  }, {
+    "id" : 7,
+    "call" : 13,
+    "return" : 14,
+    "command" : {
+      "operation" : "GET",
+      "key" : "account/A",
+      "valueBase64" : "",
+      "expectedRevision" : 0,
+      "request" : null
+    },
+    "result" : {
+      "code" : "OK",
+      "revision" : 7,
+      "valueBase64" : "MjAw"
+    }
+  } ],
+  "checker" : {
+    "schema" : 1,
+    "historySha256" : "97ea89de2df5511e5e460621c2af67b926361c6486856f446625fc9f2e919bc5",
+    "goVersion" : "go1.27.4",
+    "verdict" : "Ok",
+    "model" : "quorumlab-kv-v1",
+    "porcupine" : "v1.3.1",
+    "operations" : 8,
+    "unknownOperations" : 2,
+    "elapsedNanos" : 252288,
+    "timeoutNanos" : 5000000000,
+    "valueRepresentation" : "exact-interned-v1",
+    "distinctNonemptyValues" : 2,
+    "revisionPruning" : "observed-mutations-and-reads-v2"
+  },
+  "replay" : {
+    "matches" : true,
+    "events" : 3801,
+    "detail" : "MATCH / PASS"
+  },
+  "reports" : "/home/amateru/quorumlab-lab/showcase/m9-final-4f-clusters/showcase-10259928940564273767",
+  "sampledAt" : "2026-12-01T17:13:01.458282533Z"
+}

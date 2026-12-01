@@ -1,0 +1,205 @@
+
+added 87 packages in 2s
+
+> quorumlab-dashboard@1.0.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/amateru/quorumlab-lab/runs/run-4fKUtwNJ/source/quorum-dashboard[39m
+
+ [32m✓[39m src/api.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/App.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[32m 274[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+[2m   Start at [22m 22:12:21
+[2m   Duration [22m 813ms[2m (environment 58%, tests 25%, transform 10%, import 7%)[22m
+
+
+> quorumlab-dashboard@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 21 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.73 kB │ gzip:  0.46 kB
+dist/assets/index-D3hXXYNF.css   11.63 kB │ gzip:  3.18 kB
+dist/assets/index-xVEKr5bP.js   241.54 kB │ gzip: 75.80 kB
+
+✓ built in 115ms
+all modules verified
+ok  	quorumlab/validation/porcupine	0.090s
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :quorum-integration:compileJava NO-SOURCE
+> Task :quorum-integration:processResources NO-SOURCE
+> Task :quorum-integration:classes UP-TO-DATE
+> Task :quorum-integration:jar UP-TO-DATE
+> Task :quorum-core:compileJava UP-TO-DATE
+> Task :quorum-kv:compileJava UP-TO-DATE
+> Task :quorum-checker:compileJava UP-TO-DATE
+> Task :quorum-client:compileJava UP-TO-DATE
+> Task :quorum-integration:compileTestFixturesJava UP-TO-DATE
+> Task :quorum-integration:processTestFixturesResources NO-SOURCE
+> Task :quorum-integration:testFixturesClasses UP-TO-DATE
+> Task :quorum-integration:testFixturesJar UP-TO-DATE
+> Task :quorum-checker:processResources NO-SOURCE
+> Task :quorum-checker:classes UP-TO-DATE
+> Task :quorum-checker:jar UP-TO-DATE
+> Task :quorum-client:processResources NO-SOURCE
+> Task :quorum-client:classes UP-TO-DATE
+> Task :quorum-client:jar UP-TO-DATE
+> Task :quorum-core:processResources NO-SOURCE
+> Task :quorum-core:classes UP-TO-DATE
+> Task :quorum-core:jar UP-TO-DATE
+> Task :quorum-storage:compileJava UP-TO-DATE
+> Task :quorum-simulator:compileJava UP-TO-DATE
+> Task :quorum-integration:compileTestJava UP-TO-DATE
+> Task :quorum-integration:processTestResources NO-SOURCE
+> Task :quorum-integration:testClasses UP-TO-DATE
+> Task :quorum-kv:processResources NO-SOURCE
+> Task :quorum-kv:classes UP-TO-DATE
+> Task :quorum-kv:jar UP-TO-DATE
+> Task :quorum-transport:protobufDummy UP-TO-DATE
+> Task :quorum-transport:extractIncludeProto UP-TO-DATE
+> Task :quorum-transport:extractProto UP-TO-DATE
+> Task :quorum-transport:generateProto UP-TO-DATE
+> Task :quorum-transport:compileJava UP-TO-DATE
+> Task :quorum-node:compileJava UP-TO-DATE
+> Task :quorum-node:processResources NO-SOURCE
+> Task :quorum-node:classes UP-TO-DATE
+> Task :quorum-node:jar UP-TO-DATE
+> Task :quorum-storage:processResources NO-SOURCE
+> Task :quorum-storage:classes UP-TO-DATE
+> Task :quorum-storage:jar UP-TO-DATE
+> Task :quorum-transport:processProtoResources UP-TO-DATE
+> Task :quorum-transport:processResources UP-TO-DATE
+> Task :quorum-transport:classes UP-TO-DATE
+> Task :quorum-transport:jar UP-TO-DATE
+> Task :quorum-node:startScripts UP-TO-DATE
+> Task :quorum-node:installDist UP-TO-DATE
+> Task :quorum-simulator:processResources NO-SOURCE
+> Task :quorum-simulator:classes UP-TO-DATE
+> Task :quorum-simulator:jar UP-TO-DATE
+> Task :quorum-integration:externalTest
+
+[Incubating] Problems report is available at: file:///home/amateru/quorumlab-lab/runs/run-4fKUtwNJ/source/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 12s
+28 actionable tasks: 1 executed, 27 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.0/userguide/configuration_cache_enabling.html
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :quorum-core:compileJava UP-TO-DATE
+> Task :quorum-kv:compileJava UP-TO-DATE
+> Task :quorum-checker:compileJava UP-TO-DATE
+> Task :quorum-checker:processResources NO-SOURCE
+> Task :quorum-checker:classes UP-TO-DATE
+> Task :quorum-checker:jar UP-TO-DATE
+> Task :quorum-client:compileJava UP-TO-DATE
+> Task :quorum-client:processResources NO-SOURCE
+> Task :quorum-client:classes UP-TO-DATE
+> Task :quorum-client:jar UP-TO-DATE
+> Task :quorum-core:processResources NO-SOURCE
+> Task :quorum-core:classes UP-TO-DATE
+> Task :quorum-core:jar UP-TO-DATE
+> Task :quorum-integration:compileJava NO-SOURCE
+> Task :quorum-integration:processResources NO-SOURCE
+> Task :quorum-integration:classes UP-TO-DATE
+> Task :quorum-integration:jar UP-TO-DATE
+> Task :quorum-integration:compileTestFixturesJava UP-TO-DATE
+> Task :quorum-integration:processTestFixturesResources NO-SOURCE
+> Task :quorum-integration:testFixturesClasses UP-TO-DATE
+> Task :quorum-integration:testFixturesJar UP-TO-DATE
+> Task :quorum-kv:processResources NO-SOURCE
+> Task :quorum-kv:classes UP-TO-DATE
+> Task :quorum-kv:jar UP-TO-DATE
+> Task :quorum-storage:compileJava UP-TO-DATE
+> Task :quorum-simulator:compileJava UP-TO-DATE
+> Task :quorum-lab:compileJava UP-TO-DATE
+> Task :quorum-lab:processResources NO-SOURCE
+> Task :quorum-lab:classes UP-TO-DATE
+> Task :quorum-lab:jar UP-TO-DATE
+> Task :quorum-simulator:processResources NO-SOURCE
+> Task :quorum-simulator:classes UP-TO-DATE
+> Task :quorum-simulator:jar UP-TO-DATE
+> Task :quorum-storage:processResources NO-SOURCE
+> Task :quorum-storage:classes UP-TO-DATE
+> Task :quorum-storage:jar UP-TO-DATE
+> Task :quorum-lab:startScripts UP-TO-DATE
+> Task :quorum-lab:installDist
+> Task :quorum-transport:protobufDummy UP-TO-DATE
+> Task :quorum-transport:extractIncludeProto UP-TO-DATE
+> Task :quorum-transport:extractProto UP-TO-DATE
+> Task :quorum-transport:generateProto UP-TO-DATE
+> Task :quorum-transport:compileJava UP-TO-DATE
+> Task :quorum-node:compileJava UP-TO-DATE
+> Task :quorum-node:processResources NO-SOURCE
+> Task :quorum-node:classes UP-TO-DATE
+> Task :quorum-node:jar UP-TO-DATE
+> Task :quorum-transport:processProtoResources UP-TO-DATE
+> Task :quorum-transport:processResources UP-TO-DATE
+> Task :quorum-transport:classes UP-TO-DATE
+> Task :quorum-transport:jar UP-TO-DATE
+> Task :quorum-node:startScripts UP-TO-DATE
+> Task :quorum-node:installDist UP-TO-DATE
+
+[Incubating] Problems report is available at: file:///home/amateru/quorumlab-lab/runs/run-4fKUtwNJ/source/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 5s
+30 actionable tasks: 1 executed, 29 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.0/userguide/configuration_cache_enabling.html
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  23.09MB
+Step 1/9 : FROM eclipse-temurin:21-jre-noble@sha256:5112224de7021c323cbd1ba750c49c4366525aaa91d0b24ce8fe8708f78e4600
+ ---> 5112224de702
+Step 2/9 : COPY . /opt/quorumlab/
+ ---> Using cache
+ ---> d5257680d8fb
+Step 3/9 : RUN mkdir -p /var/lib/quorumlab && chown 10001:10001 /var/lib/quorumlab && chmod +x /opt/quorumlab/bin/quorum-node
+ ---> Using cache
+ ---> 2f557082bbf8
+Step 4/9 : USER 10001:10001
+ ---> Using cache
+ ---> bb3971939c1e
+Step 5/9 : VOLUME ["/var/lib/quorumlab"]
+ ---> Using cache
+ ---> 593b5c88f365
+Step 6/9 : ENV JAVA_OPTS="-Xms64m -Xmx256m"
+ ---> Using cache
+ ---> fcb44343eee6
+Step 7/9 : EXPOSE 7101 8101
+ ---> Using cache
+ ---> 92745734d732
+Step 8/9 : ENTRYPOINT ["/opt/quorumlab/bin/quorum-node"]
+ ---> Using cache
+ ---> 3ede18b7b730
+Step 9/9 : CMD ["/opt/quorumlab/node.properties"]
+ ---> Using cache
+ ---> c52a17867ec8
+Successfully built c52a17867ec8
+Successfully tagged quorumlab:local
+
+Open http://127.0.0.1:0 in your browser, then click full demo. Ctrl+C closes owned containers.
+QuorumLab showcase: http://127.0.0.1:44119
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+QuorumLab network artifacts: /home/amateru/quorumlab-lab/showcase/m9-final-4f-clusters/showcase-10259928940564273767

@@ -1,0 +1,841 @@
+{
+  "schema": 1,
+  "snapshot": "run-QcQGGGuE",
+  "scope": "Requirements-to-executed-suites mapping; not a formal proof or coverage claim beyond described tests. T01-T18 have a separate method-level audit.",
+  "requirements": [
+    {
+      "id": "FR-01",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "NodeConfigTest",
+          "task": "test",
+          "passed": 2,
+          "xml": "quorum-node/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.node.NodeConfigTest.xml"
+        },
+        {
+          "suite": "NodeDataTest",
+          "task": "test",
+          "passed": 4,
+          "xml": "quorum-node/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.node.NodeDataTest.xml"
+        },
+        {
+          "suite": "ProcessClusterTest",
+          "task": "test",
+          "passed": 2,
+          "xml": "quorum-integration/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.integration.ProcessClusterTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "FR-02",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "RaftSimulationTest",
+          "task": "test",
+          "passed": 14,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.RaftSimulationTest.xml"
+        },
+        {
+          "suite": "ElectionWalIntegrationTest",
+          "task": "test",
+          "passed": 4,
+          "xml": "quorum-integration/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.integration.ElectionWalIntegrationTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "FR-03",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "ReplicationCoreTest",
+          "task": "test",
+          "passed": 16,
+          "xml": "quorum-core/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.core.ReplicationCoreTest.xml"
+        },
+        {
+          "suite": "ReplicationSimulationTest",
+          "task": "test",
+          "passed": 6,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.ReplicationSimulationTest.xml"
+        },
+        {
+          "suite": "ReplicationWalIntegrationTest",
+          "task": "test",
+          "passed": 5,
+          "xml": "quorum-integration/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.integration.ReplicationWalIntegrationTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "FR-04",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "KvStateMachineTest",
+          "task": "test",
+          "passed": 12,
+          "xml": "quorum-kv/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.kv.KvStateMachineTest.xml"
+        },
+        {
+          "suite": "KvSimulationTest",
+          "task": "test",
+          "passed": 11,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.KvSimulationTest.xml"
+        },
+        {
+          "suite": "HttpApiTest",
+          "task": "test",
+          "passed": 2,
+          "xml": "quorum-node/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.node.HttpApiTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "FR-05",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "KvSimulationTest",
+          "task": "test",
+          "passed": 11,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.KvSimulationTest.xml"
+        },
+        {
+          "suite": "NetworkFaultIntegrationTest",
+          "task": "dockerTest",
+          "passed": 3,
+          "xml": "quorum-integration/build/test-results/dockerTest/TEST-io.github.yergaliuly.quorumlab.integration.NetworkFaultIntegrationTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "FR-06",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "KvStateMachineTest",
+          "task": "test",
+          "passed": 12,
+          "xml": "quorum-kv/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.kv.KvStateMachineTest.xml"
+        },
+        {
+          "suite": "KvPropertiesTest",
+          "task": "test",
+          "passed": 1,
+          "xml": "quorum-kv/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.kv.KvPropertiesTest.xml"
+        },
+        {
+          "suite": "HttpApiTest",
+          "task": "test",
+          "passed": 2,
+          "xml": "quorum-node/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.node.HttpApiTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "FR-07",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "KvStateMachineTest",
+          "task": "test",
+          "passed": 12,
+          "xml": "quorum-kv/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.kv.KvStateMachineTest.xml"
+        },
+        {
+          "suite": "KvPropertiesTest",
+          "task": "test",
+          "passed": 1,
+          "xml": "quorum-kv/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.kv.KvPropertiesTest.xml"
+        },
+        {
+          "suite": "HttpApiTest",
+          "task": "test",
+          "passed": 2,
+          "xml": "quorum-node/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.node.HttpApiTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "FR-08",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "KvClientTest",
+          "task": "test",
+          "passed": 8,
+          "xml": "quorum-client/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.client.KvClientTest.xml"
+        },
+        {
+          "suite": "KvStateMachineTest",
+          "task": "test",
+          "passed": 12,
+          "xml": "quorum-kv/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.kv.KvStateMachineTest.xml"
+        },
+        {
+          "suite": "NetworkFaultIntegrationTest",
+          "task": "dockerTest",
+          "passed": 3,
+          "xml": "quorum-integration/build/test-results/dockerTest/TEST-io.github.yergaliuly.quorumlab.integration.NetworkFaultIntegrationTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "FR-09",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "FileWalLinuxTest",
+          "task": "test",
+          "passed": 22,
+          "xml": "quorum-storage/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.storage.wal.FileWalLinuxTest.xml"
+        },
+        {
+          "suite": "FileWalTest",
+          "task": "test",
+          "passed": 40,
+          "xml": "quorum-storage/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.storage.wal.FileWalTest.xml"
+        },
+        {
+          "suite": "KvWalRecoveryTest",
+          "task": "test",
+          "passed": 2,
+          "xml": "quorum-integration/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.integration.KvWalRecoveryTest.xml"
+        },
+        {
+          "suite": "ProcessClusterTest",
+          "task": "test",
+          "passed": 2,
+          "xml": "quorum-integration/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.integration.ProcessClusterTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "FR-10",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "SnapshotStoreTest",
+          "task": "test",
+          "passed": 8,
+          "xml": "quorum-storage/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.storage.snapshot.SnapshotStoreTest.xml"
+        },
+        {
+          "suite": "SnapshotCrashTest",
+          "task": "test",
+          "passed": 32,
+          "xml": "quorum-storage/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.storage.snapshot.SnapshotCrashTest.xml"
+        },
+        {
+          "suite": "SnapshotBoundaryWalTest",
+          "task": "test",
+          "passed": 2,
+          "xml": "quorum-storage/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.storage.wal.SnapshotBoundaryWalTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "FR-11",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "SnapshotCoreTest",
+          "task": "test",
+          "passed": 16,
+          "xml": "quorum-core/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.core.SnapshotCoreTest.xml"
+        },
+        {
+          "suite": "SnapshotSimulationTest",
+          "task": "test",
+          "passed": 3,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.SnapshotSimulationTest.xml"
+        },
+        {
+          "suite": "NetworkFaultIntegrationTest",
+          "task": "dockerTest",
+          "passed": 3,
+          "xml": "quorum-integration/build/test-results/dockerTest/TEST-io.github.yergaliuly.quorumlab.integration.NetworkFaultIntegrationTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "FR-12",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "VirtualDiskSimulationTest",
+          "task": "test",
+          "passed": 16,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.VirtualDiskSimulationTest.xml"
+        },
+        {
+          "suite": "NetworkFaultTest",
+          "task": "test",
+          "passed": 6,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.NetworkFaultTest.xml"
+        },
+        {
+          "suite": "ChaosScenariosTest",
+          "task": "test",
+          "passed": 10,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.ChaosScenariosTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "FR-13",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "ReplayTest",
+          "task": "test",
+          "passed": 7,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.ReplayTest.xml"
+        },
+        {
+          "suite": "ChaosRegressionTest",
+          "task": "test",
+          "passed": 10,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.ChaosRegressionTest.xml"
+        },
+        {
+          "suite": "ChaosCampaignTest",
+          "task": "test",
+          "passed": 4,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.ChaosCampaignTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "FR-14",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "ProcessMetricsTest",
+          "task": "test",
+          "passed": 1,
+          "xml": "quorum-node/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.node.ProcessMetricsTest.xml"
+        },
+        {
+          "suite": "WalMetricsTest",
+          "task": "test",
+          "passed": 2,
+          "xml": "quorum-storage/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.storage.wal.WalMetricsTest.xml"
+        },
+        {
+          "suite": "NodeRuntimeTest",
+          "task": "test",
+          "passed": 2,
+          "xml": "quorum-node/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.node.NodeRuntimeTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "FR-15",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "DockerClusterTest",
+          "task": "dockerTest",
+          "passed": 1,
+          "xml": "quorum-integration/build/test-results/dockerTest/TEST-io.github.yergaliuly.quorumlab.integration.DockerClusterTest.xml"
+        },
+        {
+          "suite": "ProcessClusterTest",
+          "task": "test",
+          "passed": 2,
+          "xml": "quorum-integration/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.integration.ProcessClusterTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "L-01",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "RaftSimulationTest",
+          "task": "test",
+          "passed": 14,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.RaftSimulationTest.xml"
+        },
+        {
+          "suite": "ProcessClusterTest",
+          "task": "test",
+          "passed": 2,
+          "xml": "quorum-integration/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.integration.ProcessClusterTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "L-02",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "KvSimulationTest",
+          "task": "test",
+          "passed": 11,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.KvSimulationTest.xml"
+        },
+        {
+          "suite": "ProcessClusterTest",
+          "task": "test",
+          "passed": 2,
+          "xml": "quorum-integration/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.integration.ProcessClusterTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "L-03",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "SnapshotSimulationTest",
+          "task": "test",
+          "passed": 3,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.SnapshotSimulationTest.xml"
+        },
+        {
+          "suite": "NetworkFaultIntegrationTest",
+          "task": "dockerTest",
+          "passed": 3,
+          "xml": "quorum-integration/build/test-results/dockerTest/TEST-io.github.yergaliuly.quorumlab.integration.NetworkFaultIntegrationTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "NFR-01",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "ChaosPropertyTest",
+          "task": "test",
+          "passed": 1,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.ChaosPropertyTest.xml"
+        },
+        {
+          "suite": "ChaosRegressionTest",
+          "task": "test",
+          "passed": 10,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.ChaosRegressionTest.xml"
+        },
+        {
+          "suite": "ExternalCheckerIntegrationTest",
+          "task": "externalTest",
+          "passed": 2,
+          "xml": "quorum-integration/build/test-results/externalTest/TEST-io.github.yergaliuly.quorumlab.integration.ExternalCheckerIntegrationTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "NFR-02",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "SnapshotCrashTest",
+          "task": "test",
+          "passed": 32,
+          "xml": "quorum-storage/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.storage.snapshot.SnapshotCrashTest.xml"
+        },
+        {
+          "suite": "FileWalLinuxTest",
+          "task": "test",
+          "passed": 22,
+          "xml": "quorum-storage/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.storage.wal.FileWalLinuxTest.xml"
+        },
+        {
+          "suite": "ProcessClusterTest",
+          "task": "test",
+          "passed": 2,
+          "xml": "quorum-integration/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.integration.ProcessClusterTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "NFR-03",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "KvSimulationTest",
+          "task": "test",
+          "passed": 11,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.KvSimulationTest.xml"
+        },
+        {
+          "suite": "NetworkFaultIntegrationTest",
+          "task": "dockerTest",
+          "passed": 3,
+          "xml": "quorum-integration/build/test-results/dockerTest/TEST-io.github.yergaliuly.quorumlab.integration.NetworkFaultIntegrationTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "NFR-04",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "CoreArchitectureTest",
+          "task": "test",
+          "passed": 4,
+          "xml": "quorum-core/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.core.architecture.CoreArchitectureTest.xml"
+        },
+        {
+          "suite": "CoreArchitectureRulesTest",
+          "task": "test",
+          "passed": 12,
+          "xml": "quorum-core/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.core.architecture.CoreArchitectureRulesTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "NFR-05",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "ReplayTest",
+          "task": "test",
+          "passed": 7,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.ReplayTest.xml"
+        },
+        {
+          "suite": "ChaosRegressionTest",
+          "task": "test",
+          "passed": 10,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.ChaosRegressionTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "NFR-06",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "ProcessMetricsTest",
+          "task": "test",
+          "passed": 1,
+          "xml": "quorum-node/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.node.ProcessMetricsTest.xml"
+        },
+        {
+          "suite": "WalMetricsTest",
+          "task": "test",
+          "passed": 2,
+          "xml": "quorum-storage/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.storage.wal.WalMetricsTest.xml"
+        },
+        {
+          "suite": "TracePayloadTest",
+          "task": "test",
+          "passed": 3,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.TracePayloadTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "NFR-07",
+      "status": "REMOTE_PASS",
+      "evidence": [
+        "github-candidate-ci.json",
+        "PR13 workflow46710113352: all three jobs successful; property/deterministic/ArchUnit included in Java build"
+      ]
+    },
+    {
+      "id": "NFR-08",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "WalCodecTest",
+          "task": "test",
+          "passed": 57,
+          "xml": "quorum-storage/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.storage.wal.WalCodecTest.xml"
+        },
+        {
+          "suite": "SnapshotFormatTest",
+          "task": "test",
+          "passed": 6,
+          "xml": "quorum-storage/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.storage.snapshot.SnapshotFormatTest.xml"
+        },
+        {
+          "suite": "EnvelopeCodecTest",
+          "task": "test",
+          "passed": 5,
+          "xml": "quorum-transport/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.transport.EnvelopeCodecTest.xml"
+        },
+        {
+          "suite": "NodeDataTest",
+          "task": "test",
+          "passed": 4,
+          "xml": "quorum-node/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.node.NodeDataTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "NFR-09",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "LabHttpServerTest",
+          "task": "test",
+          "passed": 4,
+          "xml": "quorum-lab/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.lab.LabHttpServerTest.xml"
+        },
+        {
+          "suite": "DockerClusterTest",
+          "task": "dockerTest",
+          "passed": 1,
+          "xml": "quorum-integration/build/test-results/dockerTest/TEST-io.github.yergaliuly.quorumlab.integration.DockerClusterTest.xml"
+        },
+        {
+          "suite": "NodeConfigTest",
+          "task": "test",
+          "passed": 2,
+          "xml": "quorum-node/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.node.NodeConfigTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "NFR-10",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "BenchConfigTest",
+          "task": "test",
+          "passed": 3,
+          "xml": "quorum-bench/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.bench.BenchConfigTest.xml"
+        },
+        {
+          "suite": "BenchReportTest",
+          "task": "test",
+          "passed": 2,
+          "xml": "quorum-bench/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.bench.BenchReportTest.xml"
+        },
+        {
+          "suite": "BenchMainTest",
+          "task": "test",
+          "passed": 3,
+          "xml": "quorum-bench/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.bench.BenchMainTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "S-01",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "RaftSimulationTest",
+          "task": "test",
+          "passed": 14,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.RaftSimulationTest.xml"
+        },
+        {
+          "suite": "ChaosPropertyTest",
+          "task": "test",
+          "passed": 1,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.ChaosPropertyTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "S-02",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "RaftNodeTest",
+          "task": "test",
+          "passed": 26,
+          "xml": "quorum-core/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.core.RaftNodeTest.xml"
+        },
+        {
+          "suite": "ElectionWalIntegrationTest",
+          "task": "test",
+          "passed": 4,
+          "xml": "quorum-integration/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.integration.ElectionWalIntegrationTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "S-03",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "ReplicationCoreTest",
+          "task": "test",
+          "passed": 16,
+          "xml": "quorum-core/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.core.ReplicationCoreTest.xml"
+        },
+        {
+          "suite": "ReplicationSimulationTest",
+          "task": "test",
+          "passed": 6,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.ReplicationSimulationTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "S-04",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "ReplicationSimulationTest",
+          "task": "test",
+          "passed": 6,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.ReplicationSimulationTest.xml"
+        },
+        {
+          "suite": "SnapshotSimulationTest",
+          "task": "test",
+          "passed": 3,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.SnapshotSimulationTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "S-05",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "ChaosPropertyTest",
+          "task": "test",
+          "passed": 1,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.ChaosPropertyTest.xml"
+        },
+        {
+          "suite": "KvSimulationTest",
+          "task": "test",
+          "passed": 11,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.KvSimulationTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "S-06",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "ReplicationSimulationTest",
+          "task": "test",
+          "passed": 6,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.ReplicationSimulationTest.xml"
+        },
+        {
+          "suite": "ReplicationCoreTest",
+          "task": "test",
+          "passed": 16,
+          "xml": "quorum-core/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.core.ReplicationCoreTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "S-07",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "SnapshotCoreTest",
+          "task": "test",
+          "passed": 16,
+          "xml": "quorum-core/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.core.SnapshotCoreTest.xml"
+        },
+        {
+          "suite": "ReplicationCoreTest",
+          "task": "test",
+          "passed": 16,
+          "xml": "quorum-core/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.core.ReplicationCoreTest.xml"
+        },
+        {
+          "suite": "ChaosPropertyTest",
+          "task": "test",
+          "passed": 1,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.ChaosPropertyTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "S-08",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "ReplicationWalIntegrationTest",
+          "task": "test",
+          "passed": 5,
+          "xml": "quorum-integration/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.integration.ReplicationWalIntegrationTest.xml"
+        },
+        {
+          "suite": "KvWalRecoveryTest",
+          "task": "test",
+          "passed": 2,
+          "xml": "quorum-integration/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.integration.KvWalRecoveryTest.xml"
+        },
+        {
+          "suite": "ChaosRegressionTest",
+          "task": "test",
+          "passed": 10,
+          "xml": "quorum-simulator/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.simulator.ChaosRegressionTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "S-09",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "LinearizabilityCheckerTest",
+          "task": "test",
+          "passed": 9,
+          "xml": "quorum-checker/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.checker.LinearizabilityCheckerTest.xml"
+        },
+        {
+          "suite": "ExternalCheckerIntegrationTest",
+          "task": "externalTest",
+          "passed": 2,
+          "xml": "quorum-integration/build/test-results/externalTest/TEST-io.github.yergaliuly.quorumlab.integration.ExternalCheckerIntegrationTest.xml"
+        },
+        {
+          "suite": "NetworkFaultIntegrationTest",
+          "task": "dockerTest",
+          "passed": 3,
+          "xml": "quorum-integration/build/test-results/dockerTest/TEST-io.github.yergaliuly.quorumlab.integration.NetworkFaultIntegrationTest.xml"
+        }
+      ]
+    },
+    {
+      "id": "S-10",
+      "status": "TESTED_IN_DOCUMENTED_MODEL",
+      "evidence": [
+        {
+          "suite": "KvStateMachineTest",
+          "task": "test",
+          "passed": 12,
+          "xml": "quorum-kv/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.kv.KvStateMachineTest.xml"
+        },
+        {
+          "suite": "KvClientTest",
+          "task": "test",
+          "passed": 8,
+          "xml": "quorum-client/build/test-results/test/TEST-io.github.yergaliuly.quorumlab.client.KvClientTest.xml"
+        },
+        {
+          "suite": "NetworkFaultIntegrationTest",
+          "task": "dockerTest",
+          "passed": 3,
+          "xml": "quorum-integration/build/test-results/dockerTest/TEST-io.github.yergaliuly.quorumlab.integration.NetworkFaultIntegrationTest.xml"
+        }
+      ]
+    }
+  ],
+  "additionalEvidence": {
+    "NFR-06": [
+      "human-review.md",
+      "usability-gates.json"
+    ],
+    "NFR-10": [
+      "../m8/benchmarks/aggregate.json",
+      "../../../BENCHMARKS.md"
+    ]
+  },
+  "limitations": [
+    "Physical power loss untested",
+    "No bounded election time under arbitrary failures",
+    "Throughput targets not met; actual values published",
+    "Human first run needed startup assistance"
+  ]
+}

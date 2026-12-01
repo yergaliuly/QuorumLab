@@ -1,6 +1,6 @@
 # Матрица приёмки QuorumLab
 
-Основание: [ТЗ v1.0](TECHNICAL_SPECIFICATION.md), разделы2,3 и8. На1 декабря2026 все T01–T18 сопоставлены с фактически выполненными Linux/Docker tests M8; [final audit](evidence/m8/acceptance-final.json). M8 remote CI/merge и M9 showcase/human reproduction ещё впереди. Исторические результаты ниже не следует принимать за результаты более поздних этапов.
+Основание: [ТЗ v1.0](TECHNICAL_SPECIFICATION.md), разделы2,3 и8. На1 декабря2026 все T01–T18 сопоставлены с фактически выполненными Linux/Docker tests M8; [final audit](evidence/m8/acceptance-final.json). M8 PR12/merge/main CI завершены успешно. M9 showcase и ручная приёмка завершены; [актуальный T01–T18 audit](evidence/m9/release-acceptance.json), [38 требований](evidence/m9/requirements-audit.json), [финальное исправление](evidence/m9/final-fix-gates.json). Remote результаты и публикация — [PR13](https://github.com/yergaliuly/QuorumLab/pull/13) и [релиз1.0.0](https://github.com/yergaliuly/QuorumLab/releases/tag/v1.0.0). Исторические результаты ниже не следует принимать за результаты более поздних этапов.
 
 ## Свидетельства M0 build от 7 ноября 2026
 
@@ -189,10 +189,10 @@ CI также включает build и static analysis. Ориентиры core
 
 - [x] Все T-01…T-18 проходят локально в финальном M8 gate; негативные условия действительно введены.
 - [x] Нет известных нерешённых safety/linearizability violations; найденные ошибки checker/runner имеют reproductions и regression tests.
-- [ ] Выполнены проверки уровней CI/release и зафиксирован фактически достигнутый объём симуляции/coverage.
-- [ ] README объясняет запуск, demo, архитектуру, guarantees/failure model и ограничения.
+- [x] Выполнены проверки уровней CI/release: candidate CI46710113352/46710041603 success; nightly46710111032 фактически10000/10000, core463/466lines и564/656branches. Финальные SHA/CI и артефакты публикуются с релизом1.0.0.
+- [x] README объясняет запуск, demo, архитектуру, guarantees/failure model и ограничения; подробные команды и разбор — SHOWCASE.md.
 - [x] Бенчмарки воспроизводимы, результаты отделены от целей:72/72,22958operations, raw math/hashes/Porcupine, repeat и JFR.
-- [ ] Другой человек воспроизводит демонстрацию; нет заявлений о непроверенных гарантиях.
+- [x] Ручной reviewer воспроизвёл демонстрацию: владелец проекта, не писавший реализацию, с зафиксированной помощью при исправлении запуска. Подтверждены полный demo, понятность нового UI и работа вкладок; формат и ограничения — evidence/m9/human-review.md.
 
 ## Свидетельства M1 File WAL/checkpoint/recovery от 15 ноября 2026
 

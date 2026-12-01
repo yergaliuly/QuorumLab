@@ -1,0 +1,71 @@
+[ {
+  "seed" : 0,
+  "report" : {
+    "matches" : true,
+    "events" : 3801,
+    "detail" : "MATCH / PASS"
+  }
+}, {
+  "seed" : 1,
+  "report" : {
+    "matches" : true,
+    "events" : 2429,
+    "detail" : "MATCH / PASS"
+  }
+}, {
+  "seed" : 2,
+  "report" : {
+    "matches" : true,
+    "events" : 2311,
+    "detail" : "MATCH / PASS"
+  }
+}, {
+  "seed" : 3,
+  "report" : {
+    "matches" : true,
+    "events" : 2640,
+    "detail" : "MATCH / PASS"
+  }
+}, {
+  "seed" : 4,
+  "report" : {
+    "matches" : true,
+    "events" : 2032,
+    "detail" : "MATCH / PASS"
+  }
+}, {
+  "seed" : 5,
+  "report" : {
+    "matches" : true,
+    "events" : 2050,
+    "detail" : "MATCH / PASS"
+  }
+}, {
+  "seed" : 6,
+  "report" : {
+    "matches" : true,
+    "events" : 2596,
+    "detail" : "MATCH / PASS"
+  }
+}, {
+  "seed" : 7,
+  "report" : {
+    "matches" : true,
+    "events" : 2799,
+    "detail" : "MATCH / PASS"
+  }
+}, {
+  "seed" : 8,
+  "report" : {
+    "matches" : true,
+    "events" : 3061,
+    "detail" : "MATCH / PASS"
+  }
+}, {
+  "seed" : 9,
+  "report" : {
+    "matches" : true,
+    "events" : 2082,
+    "detail" : "MATCH / PASS"
+  }
+} ]

@@ -1,0 +1,8 @@
+{
+  "startedAt" : "2026-12-01T17:12:42.645913872Z",
+  "source" : "e5b042e738b37c195d84243f3ebb517f32020819 (source manifest retained alongside output)",
+  "java" : "21.0.13.0.3+1-1-26.04.1-Ubuntu",
+  "schema" : 1,
+  "mode" : "real Docker cluster; sampled diagnostics",
+  "simulationBuild" : "10bab3710b862d0187d26e1d46d0c88ff74cc167d3dd0e6c33b5ba7f241fb10e"
+}

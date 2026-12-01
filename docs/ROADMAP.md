@@ -55,7 +55,7 @@
 - [x] Сохранять term/vote до зависимых сообщений; сериализовать persist, отменять устаревшие replies/campaign, проверять IDs и distinct votes.
 - [x] Реализовать step-down при большем term, same-term leader contact и recovery после crash; реальные FileWal integration tests.
 - [x] Проверить split vote, повторные выборы, 2/3 vs 1/3, isolate/heal, election safety и 100 seeded fault trials на виртуальном runtime.
-- [ ] Подтвердить CI PR/main после пользовательского push/merge M2.
+- [x] Подтвердить CI PR/main M2: PR6 merged, PR43721366893/main43721479610 success; запись приёмки уже содержала этот результат.
 
 **Gate:** election/step-down/split-vote/restart tests проходят; не бывает двух легитимно избранных лидеров одного term. Живость проверяется после стабилизации связи.
 
@@ -154,7 +154,7 @@ Gate пройден: PR11 merged2aa11b6, PR/push/main CI success; local Windows4
 - [x] Опубликовать benchmark manifest: железо, ОС, JVM, storage, конфигурация, workload, commit и raw results.
 - [x] Описать фактическое coverage, достигнутые gates и оставшиеся ограничения.
 
-Локальные gates: [520 Linux tests,5 Docker,72 benchmarks,coverage и audit](evidence/m8/README.md). Remote M8 PR/main CI/merge пока ожидаются.
+Локальные gates: [520 Linux tests,5 Docker,72 benchmarks,coverage и audit](evidence/m8/README.md). PR12 merged e5b042e; push46689009679/PR46689426062/main46690751485 success; [v0.8.0 evidence release](https://github.com/yergaliuly/QuorumLab/releases/tag/v0.8.0) published.
 
 **Gate:** обязательные тесты проходят, нет известных нерешённых safety/linearizability violations, внешняя проверка и результаты воспроизводимы. Скоростные ориентиры не достигаются ослаблением correctness.
 
@@ -162,10 +162,10 @@ Gate пройден: PR11 merged2aa11b6, PR/push/main CI success; local Windows4
 
 **Зависимость:** M4–M8 пройдены.
 
-- [ ] Создать React/TypeScript dashboard: выборы, роли/термы, лог, commit/applied, метрики, сценарии и trace replay.
-- [ ] Завершить README, architecture/consistency/failure model, ADR, benchmark methodology и ограничения.
-- [ ] Подготовить воспроизводимый demo script и видео.
-- [ ] Проверить запуск и демонстрацию по README человеком, не знакомым с проектом.
+- [x] Создать React/TypeScript dashboard: выборы, роли/термы, лог, commit/applied, метрики, сценарии и trace replay. После отзыва пользователя — тёмный учебный интерфейс и раскрываемые подробности;18UI tests/build PASS.
+- [x] Завершить README, architecture/consistency/failure model, ADR, benchmark methodology и ограничения.
+- [x] Подготовить воспроизводимый demo script и видео: реальные15steps/PorcupineOk/MATCHPASS; видео явно обозначено как визуализация данных запуска.
+- [x] Проверить запуск и демонстрацию по README человеком, не знакомым с реализацией: первый запуск владельцем проекта, обнаруженный дефект Windows→WSL исправлен, demo PASS; после UX правок пользователь подтвердил понятность и работу вкладок. Помощь при запуске явно записана в human-review.md.
 
 **Gate:** новый reviewer воспроизводит демо; интерфейс показывает действительные данные и результаты проверки.
 

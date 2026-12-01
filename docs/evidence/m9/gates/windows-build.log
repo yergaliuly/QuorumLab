@@ -1,0 +1,260 @@
+> Task :quorum-bench:clean
+> Task :quorum-checker:clean
+> Task :quorum-client:clean
+> Task :quorum-core:clean
+> Task :quorum-integration:clean
+> Task :quorum-kv:clean
+> Task :quorum-lab:clean
+> Task :quorum-node:clean
+> Task :quorum-simulator:clean
+> Task :quorum-storage:clean
+> Task :quorum-transport:clean
+> Task :clean
+> Task :quorum-core:compileJava
+> Task :quorum-kv:compileJava
+> Task :quorum-checker:compileJava
+> Task :quorum-client:compileJava
+> Task :quorum-integration:compileJava NO-SOURCE
+> Task :quorum-integration:compileTestFixturesJava
+> Task :quorum-bench:compileJava
+> Task :quorum-bench:processResources NO-SOURCE
+> Task :quorum-bench:classes
+> Task :quorum-bench:jar
+> Task :quorum-bench:compileTestJava
+> Task :quorum-bench:processTestResources NO-SOURCE
+> Task :quorum-bench:testClasses
+> Task :quorum-checker:processResources NO-SOURCE
+> Task :quorum-checker:classes
+> Task :quorum-checker:jar
+> Task :quorum-client:processResources NO-SOURCE
+> Task :quorum-client:classes
+> Task :quorum-client:jar
+> Task :quorum-core:processResources NO-SOURCE
+> Task :quorum-core:classes
+> Task :quorum-core:jar
+> Task :quorum-integration:processResources NO-SOURCE
+> Task :quorum-integration:classes UP-TO-DATE
+> Task :quorum-integration:jar
+> Task :quorum-integration:processTestFixturesResources NO-SOURCE
+> Task :quorum-integration:testFixturesClasses
+> Task :quorum-integration:testFixturesJar
+> Task :quorum-kv:processResources NO-SOURCE
+> Task :quorum-kv:classes
+> Task :quorum-kv:jar
+> Task :quorum-bench:test
+> Task :quorum-checker:compileTestJava
+> Task :quorum-checker:processTestResources NO-SOURCE
+> Task :quorum-checker:testClasses
+> Task :quorum-checker:test
+> Task :quorum-client:compileTestJava
+> Task :quorum-client:processTestResources NO-SOURCE
+> Task :quorum-client:testClasses
+> Task :quorum-client:test
+> Task :quorum-core:compileTestJava
+> Task :quorum-core:processTestResources NO-SOURCE
+> Task :quorum-core:testClasses
+> Task :quorum-core:verifyCoreClasspath
+> Task :quorum-core:test
+> Task :quorum-storage:compileJava
+> Task :quorum-simulator:compileJava
+> Task :quorum-integration:compileTestJava
+> Task :quorum-integration:processTestResources NO-SOURCE
+> Task :quorum-integration:testClasses
+> Task :quorum-transport:protobufDummy UP-TO-DATE
+> Task :quorum-transport:extractIncludeProto
+> Task :quorum-transport:extractProto
+> Task :quorum-transport:generateProto
+> Task :quorum-transport:compileJava
+> Task :quorum-node:compileJava
+> Task :quorum-node:processResources NO-SOURCE
+> Task :quorum-node:classes
+> Task :quorum-node:jar
+> Task :quorum-storage:processResources NO-SOURCE
+> Task :quorum-storage:classes
+> Task :quorum-storage:jar
+> Task :quorum-transport:processProtoResources
+> Task :quorum-transport:processResources
+> Task :quorum-transport:classes
+> Task :quorum-transport:jar
+> Task :quorum-node:startScripts
+> Task :quorum-node:installDist
+> Task :quorum-simulator:processResources NO-SOURCE
+> Task :quorum-simulator:classes
+> Task :quorum-simulator:jar
+
+> Task :quorum-integration:test
+
+ElectionWalIntegrationTest > higherTermDuringPendingSelfVoteIsPersistedInOrderThroughRealAdapter() SKIPPED
+
+ElectionWalIntegrationTest > recoveredLogControlsVoteFreshnessAndCommitMetadataIsPreserved() SKIPPED
+
+ElectionWalIntegrationTest > integrationDataUsesBuildFilesystem() SKIPPED
+
+ElectionWalIntegrationTest > durableVoteSurvivesRestartBeforeCompletionAndCannotBeGivenTwice() SKIPPED
+
+KvWalRecoveryTest > recoverySkipsUncommittedSuffixAndPreservesTombstone() SKIPPED
+
+KvWalRecoveryTest > successfulCasAndCachedResponseSurviveWalReopenBeforeClientReceivesReply() SKIPPED
+
+ProcessClusterTest > separateJvmsTransferCompactedSnapshotThenRecoverCachedCasAndTombstone() SKIPPED
+
+ProcessClusterTest > threeJvmsKeepCommittedDataAcrossLeaderKillMajorityLossAndCompleteRestart() SKIPPED
+
+ReplicationWalIntegrationTest > threeRealWalsReplicateCommitApplyAndReplayAfterAllNodesRestart() SKIPPED
+
+ReplicationWalIntegrationTest > emptyAppendPersistsCommitBeforeResponseAndApplication() SKIPPED
+
+ReplicationWalIntegrationTest > durableAppendSurvivesRestartBeforeAckAndOnlyCommittedPrefixReplays() SKIPPED
+
+ReplicationWalIntegrationTest > truncateAppendAndCommitAreRecoveredAsOneCheckpointedBatch() SKIPPED
+
+ReplicationWalIntegrationTest > invalidTruncationReturnsFailureWithoutChangingCheckpoint() SKIPPED
+
+> Task :quorum-kv:compileTestJava
+> Task :quorum-kv:processTestResources NO-SOURCE
+> Task :quorum-kv:testClasses
+> Task :quorum-kv:test
+> Task :quorum-lab:compileJava
+> Task :quorum-lab:processResources NO-SOURCE
+> Task :quorum-lab:classes
+> Task :quorum-lab:jar
+> Task :quorum-lab:compileTestJava
+> Task :quorum-lab:processTestResources NO-SOURCE
+> Task :quorum-lab:testClasses
+> Task :quorum-lab:test
+> Task :quorum-node:compileTestJava
+> Task :quorum-node:processTestResources NO-SOURCE
+> Task :quorum-node:testClasses
+
+> Task :quorum-node:test
+
+NodeDataTest > rejectsIdentityChangesAndCorruptionWithoutUnlockLeak() SKIPPED
+
+NodeDataTest > identityAndIncarnationSurvivePhysicalWalGenerationReplacement() SKIPPED
+
+NodeDataTest > locksStorePersistsBootCounterAndRecoversWal() SKIPPED
+
+NodeDataTest > missingIdentityNeverAdoptsExistingRaftHistory() SKIPPED
+
+NodeRuntimeTest > laggingFollowerInstallsMultipleChunksAndFullRestartPreservesTombstonesAndCachedCas() SKIPPED
+
+NodeRuntimeTest > realWalAndNetworkCommitDedupFailoverNoQuorumAndRestart() SKIPPED
+
+> Task :quorum-simulator:compileTestJava
+> Task :quorum-simulator:processTestResources
+> Task :quorum-simulator:testClasses
+> Task :quorum-simulator:test
+> Task :quorum-storage:compileTestJava
+> Task :quorum-storage:processTestResources NO-SOURCE
+> Task :quorum-storage:testClasses
+
+> Task :quorum-storage:test
+
+SnapshotCrashTest > failedSameJvmOpenerCannotReleaseCrossProcessLockAcrossRotation() SKIPPED
+
+SnapshotStoreTest > stagingIsIdempotentBoundedAndDoesNotPublishBeforeInstall() SKIPPED
+
+SnapshotStoreTest > localCheckpointDoesNotDeleteAnUnrelatedInProgressTransfer() SKIPPED
+
+SnapshotStoreTest > adoptsLegacyWalButNeverRecreatesMissingManifestAfterInitialization() SKIPPED
+
+SnapshotStoreTest > compactsCommittedPrefixAndPreservesSuffixTermVoteAndSessions() SKIPPED
+
+SnapshotStoreTest > incompleteOrUnpublishedTransferRestartsAtZeroAndMalformedBytesDoNotPoisonStore() SKIPPED
+
+SnapshotStoreTest > rootLockSurvivesRotationAndFailedSecondOpener() SKIPPED
+
+SnapshotStoreTest > localCheckpointMustBeCommittedAndMatchItsTermWithoutPoisoningValidStore() SKIPPED
+
+SnapshotStoreTest > corruptedActiveManifestOrSnapshotFailsClosedAndReleasesLock() SKIPPED
+
+FileWalLinuxTest > createsPersistsAndReopensRealFiles() SKIPPED
+
+FileWalLinuxTest > seededHistoryMatchesIndependentReferenceAcrossRepeatedReopen() SKIPPED
+
+FileWalLinuxTest > refusesCreateOverMissingSegmentWithExistingCheckpoint() SKIPPED
+
+FileWalLinuxTest > walTestFilesResideOnBuildFilesystemNotSystemTmpfs() SKIPPED
+
+FileWalLinuxTest > truncatesUncheckpointedTailButFailsOnCorruptionOfLastDurableRecord() SKIPPED
+
+FileWalLinuxTest > realEnospcFromDevFullProducesFailureAndNoCheckpointAdvance() SKIPPED
+
+FileWalLinuxTest > rejectsSecondWriterInSameAndDifferentJvm() SKIPPED
+
+SnapshotBoundaryWalTest > rejectsWrongBaseAndKeepsUncommittedSuffixRepair() SKIPPED
+
+SnapshotBoundaryWalTest > replaysGlobalSuffixWithManifestSuppliedBoundary() SKIPPED
+
+WalMetricsTest > recordsRealWritesAndEveryFileAndDirectoryForce(Path) SKIPPED
+
+> Task :quorum-transport:extractIncludeTestProto
+> Task :quorum-transport:extractTestProto
+> Task :quorum-transport:generateTestProto NO-SOURCE
+> Task :quorum-transport:compileTestJava
+> Task :quorum-transport:processTestProtoResources
+> Task :quorum-transport:processTestResources NO-SOURCE
+> Task :quorum-transport:testClasses
+> Task :quorum-transport:test
+> Task :test
+> Task :assemble UP-TO-DATE
+> Task :quorum-bench:check
+> Task :quorum-checker:check
+> Task :quorum-client:check
+> Task :quorum-core:check
+> Task :quorum-integration:check
+> Task :quorum-kv:check
+> Task :quorum-lab:check
+> Task :quorum-node:check
+> Task :quorum-simulator:check
+> Task :quorum-storage:check
+> Task :quorum-transport:check
+> Task :check
+> Task :quorum-bench:startScripts
+> Task :quorum-bench:distTar
+> Task :quorum-bench:distZip
+> Task :quorum-bench:assemble
+> Task :quorum-bench:build
+> Task :quorum-checker:assemble
+> Task :quorum-checker:build
+> Task :quorum-client:assemble
+> Task :quorum-client:build
+> Task :quorum-core:assemble
+> Task :quorum-core:build
+> Task :quorum-integration:assemble
+> Task :quorum-integration:build
+> Task :quorum-kv:assemble
+> Task :quorum-kv:build
+> Task :quorum-lab:startScripts
+> Task :quorum-lab:distTar
+> Task :quorum-lab:distZip
+> Task :quorum-lab:assemble
+> Task :quorum-lab:build
+> Task :quorum-node:distTar
+> Task :quorum-node:distZip
+> Task :quorum-node:assemble
+> Task :quorum-node:build
+> Task :quorum-simulator:startScripts
+> Task :quorum-simulator:distTar
+> Task :quorum-simulator:distZip
+> Task :quorum-simulator:assemble
+> Task :quorum-simulator:build
+> Task :quorum-storage:assemble
+> Task :quorum-storage:build
+> Task :quorum-transport:assemble
+> Task :quorum-transport:build
+> Task :build
+> Task :coreCoverageReport
+> Task :verifyCoreCoverage
+
+[Incubating] Problems report is available at: file:///C:/Daniyar/MyProjects/MyOwn/QuorumLab/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 23s
+82 actionable tasks: 82 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.0/userguide/configuration_cache_enabling.html

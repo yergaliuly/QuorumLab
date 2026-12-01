@@ -76,6 +76,9 @@ printf 'Linux snapshot: %s\nEvidence: %s\n' "$snapshot" "$run_dir"
 # Filesystem-specific checks must execute here, not reuse test results from another environment.
 if (cd "$snapshot" && ./gradlew --no-daemon --no-build-cache --console=plain --warning-mode=all clean test build) \
     2>&1 | tee "$run_dir/build.log"; then
+    # Consumers may start root-owned Docker work only after this command has fully completed.
+    # Bind readiness to the source manifest, so an unfinished/failed snapshot is never reused.
+    (cd "$run_dir" && sha256sum source.sha256 > build-passed.sha256)
     printf '\nBuild passed on ext4. Future storage data: %s/data\n' "$lab_root"
 else
     printf '\nBuild failed. Evidence retained at %s\n' "$run_dir" >&2

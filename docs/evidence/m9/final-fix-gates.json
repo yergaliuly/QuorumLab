@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "snapshot": "run-WNayjCSr",
+  "manifestSha256": "1845f189dd8acf227e6fa3955ff2a4d2eb71a3ac8373fe92d7b5a9a60a4711e5",
+  "linux": {
+    "suites": 63,
+    "tests": 528,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "dockerShowcase": {
+    "suites": 1,
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "windowsLab": {
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "task": ":quorum-lab:test :quorum-lab:installDist"
+  },
+  "regression": {
+    "redSnapshot": "run-u5UVp9kv",
+    "red": "Expected NOT_RUN but observed Ok after a new GET",
+    "green": "15-step demo PASS; GET adds operation9 and invalidates API/persisted checker with exact history SHA; CHECK restores Ok for9 operations"
+  },
+  "sourceComparison": {
+    "codeBuildScriptsFiles": 220,
+    "mismatches": [],
+    "excludes": "documentation and generated files"
+  },
+  "externalChecker": "Unchanged current Go model binary from run-QcQGGGuE; rebuilt again by final demo launcher",
+  "previousFullGates": "release-candidate-gates.json",
+  "nightly": "github-nightly.json; unchanged core/KV/storage/client/checker/simulator production sources",
+  "limits": "This lab-only delta does not introduce additional disk durability claims; full6 Docker cases run in updated-head CI.",
+  "coreCoverage": {
+    "BRANCH": {
+      "covered": 564,
+      "missed": 92
+    },
+    "LINE": {
+      "covered": 463,
+      "missed": 3
+    }
+  }
+}
