@@ -43,6 +43,14 @@ jobs:
         shell: bash
         run: ./gradlew --no-daemon --console=plain --warning-mode=all clean test build
 
+      - name: Build isolated node image
+        if: runner.os == 'Linux'
+        run: docker build --tag quorumlab:local --file deploy/Dockerfile quorum-node/build/install/quorum-node
+
+      - name: Test isolated Docker cluster
+        if: runner.os == 'Linux'
+        run: ./gradlew --no-daemon --no-build-cache --console=plain :quorum-integration:dockerTest
+
       - name: Upload reports when present
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

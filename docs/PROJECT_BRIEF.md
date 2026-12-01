@@ -44,7 +44,7 @@ HTTP-adapter и библиотеки поздних этапов ещё не в�
 | `quorum-bench` | Workloads, manifest, обработка измерений |
 | `quorum-dashboard` | Наблюдение и демонстрация после работающего ядра |
 
-Каркас десяти Java-модулей создан в M0; алгоритмы в них ещё не реализованы. `proto/` и `quorum-dashboard/` пока содержат только README будущих этапов. Dashboard не является Java-модулем Gradle.
+Каркас десяти Java-модулей создан в M0. На 2026-12-01 реализованы core/storage/KV/client/checker/simulator/transport/node и integration tests; bench и dashboard остаются будущими этапами. `proto/` содержит versioned schema с генерацией Java. Dashboard не является Java-модулем Gradle. Хронологические записи ниже описывают состояние соответствующего этапа; актуальная сводка — PROJECT_STATE.
 
 ```mermaid
 flowchart LR
@@ -123,3 +123,7 @@ M2 реализован по прямому запросу в feat/m2-leader-ele
 ## Уточнения M4, 1 декабря 2026
 
 O-05…O-08 закрыты [ADR-006](adr/0006-kv-session-and-client-semantics.md): missing/tombstone revisions, same-value PUT, seq consumption, canonical bytes/hash, cached mutation results и unknown retry. O-11 реализован для bounded short histories (18 operations, explicit INCONCLUSIVE); внешний checker остаётся M8. O-09 HTTP/gRPC mapping и O-10 durable snapshots — следующие этапы. Пользователь выбрал MIT и разрешил самостоятельные push/PR/merge до завершения всей v1.
+
+## Уточнения M5, 1 декабря 2026
+
+O-09 закрыт [ADR-007](adr/0007-real-node-network-and-identity.md): Envelope v1, strict IDs/membership/semantics fingerprint, bounded messages, separate delivery receipt и durable Raft responses. HTTP adapter выбран JDK HttpServer + Jackson, без Spring. Node identity и maxSessions постоянны для данного dataDir, boot incarnation увеличивается до открытия сети. [RUNNING](RUNNING.md) фиксирует API и локальный Compose. Snapshot O-10 остаётся M6.

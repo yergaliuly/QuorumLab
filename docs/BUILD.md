@@ -1,6 +1,6 @@
 # Сборка QuorumLab
 
-Сборочный срез M0 настроил инструменты и модули; следующий срез добавил контракты и scheduler. Рабочей базы данных и тестов алгоритма Raft пока нет. Наличие зелёной сборки не означает, что Raft реализован или проверен.
+M0 настроил инструменты/модули, M1–M4 добавили WAL/Raft/KV/simulator/client/checker. M5 подключил реальный gRPC/HTTP runtime и отдельные JVM/Docker tests. Зелёная сборка подтверждает только выполненные checks; конкретные гарантии и ограничения перечислены в [матрице приёмки](ACCEPTANCE.md).
 
 ## Быстрый запуск
 
@@ -18,7 +18,7 @@
 ./gradlew clean test build
 ```
 
-В `quorum-core`, `quorum-simulator` и `quorum-storage` есть исходники и постоянные JUnit-тесты. В остальных семи модулях `compileJava` и `test` пока показывают `NO-SOURCE`. Начальный временный probe в обычную suite не включён.
+Production sources есть в core/storage/transport/KV/node/client/simulator/checker; integration содержит тесты, bench пока пуст. Начальный временный M0 probe в обычную suite не включён. `:quorum-integration:test` зависит от `:quorum-node:installDist`, чтобы child JVM запускались через настоящий distribution script. Docker tests имеют отдельный task/tag и обязательный шаг Ubuntu CI.
 
 ## Что делает каждый файл
 
@@ -44,6 +44,7 @@ Kotlin DSL — язык файлов настройки сборки. Исход
 - `useJUnitPlatform()` связывает Gradle Test task с JUnit Platform.
 - JUnit подключён через `testImplementation` и `testRuntimeOnly`. Он доступен тестам, но не является runtime-зависимостью приложения.
 - ArchUnit 1.5.1 подключён только к тестам core. `verifyCoreClasspath` запрещает любые production compile/runtime dependencies; четыре bytecode-правила проверяют границы core. Это часть обычного `test`, а значит `check`/`build` и CI.
+- jqwik 1.9.3 — property tests KV. gRPC Java 1.86.0, protobuf Java/protoc 4.36.2, protobuf Gradle plugin 0.10.1 — transport module. Jackson 2.21.9 — HTTP/JSON в client/node. Testcontainers 2.0.5 — integration tests. Версии прямых зависимостей закреплены; core по-прежнему зависит только от JDK.
 
 Пример: будущий `quorum-core/src/main/java/.../RaftCore.java` компилируется без JUnit. Тест `quorum-core/src/test/java/.../RaftCoreTest.java` сможет использовать `@Test` и `assertEquals`. Gradle строит отдельные classpath для этих двух наборов исходников.
 
@@ -64,9 +65,9 @@ Kotlin DSL — язык файлов настройки сборки. Исход
 | `quorum-integration` | Многопроцессные и fault-injection tests |
 | `quorum-bench` | Workloads и обработка измерений |
 
-Межмодульные зависимости — `quorum-simulator → quorum-core` (NodeId/MonotonicClock) и `quorum-storage → quorum-core` (NodeId в WAL records). Они объявлены через `api`, поскольку типы core входят в публичные API этих модулей. У core производственных зависимостей нет. Общая настройка находится в одном корневом скрипте; отдельный build-logic plugin сейчас добавил бы лишний слой. Если правила модулей существенно разойдутся, можно выделить convention plugins.
+Node объединяет core/storage/transport/KV/client; simulator использует core/KV, client/checker — KV, storage/transport — core. `api` используется, когда тип зависимости входит в публичный контракт, `implementation` — для внутренних деталей модуля. У core внешних производственных зависимостей нет. Общая Java/JUnit настройка находится в корневом скрипте; отдельный build-logic plugin пока не нужен.
 
-`proto/` пока содержит только пояснение будущих схем. `quorum-dashboard/` — место для будущего React/TypeScript UI на M9; это не Java-модуль, он не входит в Gradle build. Фиктивные Java-классы для заполнения каталогов не создаются.
+`proto/raft_v1.proto` генерируется в `quorum-transport/build/generated/`; generated sources не коммитятся. `quorum-dashboard/` пока остаётся местом для React/TypeScript UI M9 и не входит в Gradle build. Запуск node distribution/Compose и отдельного dockerTest описан в [RUNNING](RUNNING.md).
 
 ## Задачи и их порядок
 
@@ -85,7 +86,7 @@ Kotlin DSL — язык файлов настройки сборки. Исход
 
 ## GitHub Actions
 
-Workflow запускается при push, pull request и вручную. Матрица создаёт два задания: `ubuntu-latest` и `windows-latest`. Каждое получает исходники, устанавливает Temurin 21, проверяет Wrapper, настраивает Gradle cache и выполняет `clean test build`.
+Workflow запускается при push, pull request и вручную. Матрица создаёт два задания: `ubuntu-latest` и `windows-latest`. Каждое получает исходники, устанавливает Temurin 21, проверяет Wrapper, настраивает Gradle cache и выполняет `clean test build`. Ubuntu дополнительно собирает Docker image и выполняет обязательный `:quorum-integration:dockerTest` без build cache.
 
 Права workflow ограничены `contents: read`; публикации и deployment нет. Actions закреплены полными commit SHA, версии указаны комментариями. При появлении отчётов Gradle/JUnit они загружаются как artifacts на 7 дней. Отсутствие отчётов в пустом каркасе не выдаётся за прохождение продуктовых тестов. Лимит одного задания — 20 минут; устаревший запуск той же ветки/PR отменяется.
 
@@ -95,7 +96,7 @@ Workflow запускается при push, pull request и вручную. М�
 
 Фактические результаты и команды записаны в [PROJECT_STATE](PROJECT_STATE.md). Для проверки JUnit использовался временный тест с Java 21 record pattern/switch и проверкой версии тестовой JVM. Сначала намеренно неверное ожидание делало сборку красной, затем корректное — зелёной. Probe подключался init script из игнорируемого `tmp/` и не входит в репозиторий или обычный `test`.
 
-CI PR #1–#7 и main подтверждены на Ubuntu/Windows. M4 добавил 48 JUnit/property cases: Linux 335/335, Windows 321 registered / 302 non-skipped / 19 Linux skips. jqwik 1.9.3 подключён test-only к quorum-kv; одна property выполняет 500 trials. Последние Windows/WSL builds выполнены без build cache. CI M4 ожидает push; отчёты собираются существующим workflow.
+CI PR #1–#8 и main подтверждены на Ubuntu/Windows. M4 добавил 48 JUnit/property cases; одна jqwik property выполняет 500 trials. M5 добавил 21 обычный случай + отдельный Docker case: Linux 356/356 и Docker 1/1, Windows 342 registered / 318 non-skipped / 24 Linux skips. Последние Windows/WSL builds выполнены без build cache. CI M5 ожидает push; отчёты собираются workflow.
 
 Первоначальная WSL-сборка выполнялась из `/mnt/c`. Теперь [test-wsl.sh](../scripts/test-wsl.sh) создаёт отдельный снимок на ext4 и выполняет `clean test build --no-build-cache`. В quorum-storage и quorum-integration java.io.tmpdir направлен в module build/tmp/test-files: системный /tmp может быть tmpfs. Linux-тесты проверяют путь/FS, WAL crash boundaries и связку RaftNode/Storage/recovery. Это проверка API/протокола/process crash, не hardware power loss. [Разбор WAL](WAL_STORAGE.md), [выборы](ELECTIONS.md).
 

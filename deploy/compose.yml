@@ -1,0 +1,38 @@
+name: quorumlab
+x-node: &node
+  image: quorumlab:local
+  build:
+    context: ../quorum-node/build/install/quorum-node
+    dockerfile: ../../../../deploy/Dockerfile
+  networks: [raft]
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  stop_grace_period: 15s
+services:
+  n1:
+    <<: *node
+    ports: ["127.0.0.1:8101:8101"]
+    volumes:
+      - ./n1.properties:/opt/quorumlab/node.properties:ro
+      - data-n1:/var/lib/quorumlab
+  n2:
+    <<: *node
+    ports: ["127.0.0.1:8102:8101"]
+    volumes:
+      - ./n2.properties:/opt/quorumlab/node.properties:ro
+      - data-n2:/var/lib/quorumlab
+  n3:
+    <<: *node
+    ports: ["127.0.0.1:8103:8101"]
+    volumes:
+      - ./n3.properties:/opt/quorumlab/node.properties:ro
+      - data-n3:/var/lib/quorumlab
+networks:
+  raft:
+    driver: bridge
+volumes:
+  data-n1:
+  data-n2:
+  data-n3:
