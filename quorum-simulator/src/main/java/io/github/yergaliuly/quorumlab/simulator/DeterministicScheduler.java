@@ -62,4 +62,5 @@ public final class DeterministicScheduler<E> implements MonotonicClock {
     public int pendingEvents() {
         return events.size();
     }
+    public long nextInsertionOrder() { return nextOrder; }
 }

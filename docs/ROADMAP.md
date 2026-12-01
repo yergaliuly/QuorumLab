@@ -124,19 +124,19 @@
 
 **Gate:** snapshot crash matrix, восстановление KV/dedup и InstallSnapshot проходят. T-14/T-15; повторная проверка T-09/T-10/T-18 с snapshots.
 
-Локальный gate пройден 1 декабря: Windows 348 non-skipped/41 Linux skips, ext4 431/431, Docker 1/1; 11 local + 9 install crash boundaries, 11 IOException outcomes, simulator и три JVM. [ADR-008](adr/0008-snapshot-generations-and-installation.md), [разбор](SNAPSHOTS.md), [свидетельства](ACCEPTANCE.md). Remote PR/CI/merge ещё ожидаются.
+Gate пройден 1 декабря: Windows 348 non-skipped/41 Linux skips, ext4 431/431, Docker 1/1; 11 local + 9 install crash boundaries, 11 IOException outcomes, simulator и три JVM. PR10 merged e1c4629, PR/push/main CI success. [ADR-008](adr/0008-snapshot-generations-and-installation.md), [разбор](SNAPSHOTS.md), [свидетельства](ACCEPTANCE.md).
 
 ## M7 — Полный Chaos Lab
 
 **Результат:** расширенная детерминированная лаборатория на уже используемом тестовом runtime.
 
-- [ ] Довести virtual clock/network/disk и порядок событий до полного воспроизводимого контракта.
-- [ ] Добавить drop/delay/duplicate/reorder и направленные partitions, pause/resume/crash/restart.
-- [ ] Моделировать buffered/durable disk state, write delay/failure/ENOSPC/partial tail.
-- [ ] Моделировать клиентские timeout/retry/lost response и неизвестные исходы.
-- [ ] Сохранять seed, полный trace, client history, build/config manifest и checker report.
-- [ ] Проверять инварианты при выполнении, сохранять каждый найденный counterexample как regression.
-- [ ] Добавить replay assertion, PR smoke и nightly suite с фактическим учётом seeds/времени.
+- [x] Довести virtual clock/network/disk и порядок событий до полного воспроизводимого контракта.
+- [x] Добавить drop/delay/duplicate/reorder и направленные partitions, pause/resume/crash/restart.
+- [x] Моделировать buffered/durable disk state, write delay/failure/ENOSPC/partial tail.
+- [x] Моделировать клиентские timeout/retry/lost response и неизвестные исходы.
+- [x] Сохранять seed, полный trace, client history, build/config manifest и checker report.
+- [x] Проверять инварианты при выполнении, сохранять каждый найденный counterexample как regression.
+- [x] Добавить replay assertion, PR smoke и nightly suite с фактическим учётом seeds/времени.
 
 **Gate:** сохранённые counterexamples воспроизводятся на том же build; T-16 и применимые fault scenarios проходят. Цели: PR 100 seeds + 10 regression traces, nightly ≥10 000 seeds. Недостигнутый бюджет отмечается явно. Минимизация trace — дополнительное расширение, не замена сохранению исходной трассы.
 

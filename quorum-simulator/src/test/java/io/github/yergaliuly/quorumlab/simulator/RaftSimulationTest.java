@@ -63,7 +63,11 @@ class RaftSimulationTest {
         var sim = simulation(7); sim.crash(B, false); sim.crash(C, false); sim.runSteps(300);
         assertTrue(sim.leaders().isEmpty()); assertTrue(sim.leadersByTerm().isEmpty());
         assertEquals(RaftNode.Role.CANDIDATE, sim.status(A).role());
+        // A new term clears volatile votes until its self-vote has been persisted and acknowledged.
+        // An arbitrary event count may stop between write/force/publication/completion.
+        until(sim, () -> sim.status(A).pendingPersist().isEmpty());
         assertEquals(Set.of(A), sim.status(A).votes());
+        assertTrue(sim.leadersByTerm().isEmpty());
     }
 
     @ParameterizedTest @ValueSource(booleans = {false,true})

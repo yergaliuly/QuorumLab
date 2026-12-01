@@ -4,13 +4,13 @@
 
 **Действующее поручение 2026-12-01:** довести v1 до всех gates M0–M9. Пользователь прямо разрешил ассистенту push, PR и merge; прежние запреты push ниже — исторические и заменены этим разрешением. Computer use запрещён, предпочтение одного агента сохраняется. Лицензия MIT выбрана пользователем. Активная цель и текущая работа — [EXECUTION_LEDGER](EXECUTION_LEDGER.md).
 
-M5 PR #9 принят ассистентом через GitHub CLI yergaliuly: merge `4fa9570c71a88f9c9fad1a5984a647c83dd6ed72`; PR CI 46637890218 / push 46637802773 / main 46639066712 success Ubuntu/Windows, Docker gate в Ubuntu success. GitHub connector write возвращал 403; используется CLI. Текущая ветка `feat/m6-snapshots` основана на merge M5. Полный проект пока не завершён.
+M6 PR #10 принят ассистентом через GitHub CLI yergaliuly: merge `e1c46292c1cc2df75341913b84aa19933be5a4a9`; PR CI 46649692131 / push 46649681673 / main 46650404395 success Ubuntu/Windows, Docker gate в Ubuntu success. GitHub connector write возвращал 403; используется CLI. Текущая ветка `feat/m7-chaos-lab` основана на merge M6. Полный проект пока не завершён.
 
 ## Цель и текущий объём
 
 Создать инженерный портфолио-проект: Java KV-store с собственной реализацией Raft, устойчивым хранением и воспроизводимой симуляцией отказов. Главный критерий — корректность, подтверждённая тестами в явно заданной модели отказов.
 
-M0–M5 завершены, последний PR #9 и main CI прошли. M6 local gate пройден в feat/m6-snapshots: snapshots/compaction/InstallSnapshot/runtime/simulator, Windows 348 non-skipped + 41 Linux skips, fresh ext4 run-5mVcUeJJ 431/431, Docker 1/1. Следующий шаг — один PR, exact-head CI и merge/main CI; M6 remote gate пока не закрыт. Далее M7–M9 по активной цели полного завершения v1.
+M0–M6 завершены, PR #10 и main CI прошли. M6: Windows 348 non-skipped + 41 Linux skips, fresh ext4 run-5mVcUeJJ 431/431, Docker 1/1. M7 local gates выполнены: Windows416+41 skips, ext4499/499, jqwik100 seeds + ten full replay traces, actual10000/10000 campaign279242ms. [Дизайн](superpowers/specs/2026-12-01-chaos-lab-design.md), [план](superpowers/plans/2026-12-01-m7-chaos-lab.md), [Chaos Lab](CHAOS_LAB.md), [raw evidence](evidence/m7/README.md). Следующий шаг — PR/CI/merge M7. M7–M9 остаются активной целью.
 
 ## Учебный формат
 
@@ -58,8 +58,9 @@ M0–M5 завершены, последний PR #9 и main CI прошли. M6
 | M3 Replication | Завершён: PR #7 merged 005ed0f; CI PR 43724749466 / main 46624778212 success |
 | M4 KV/Client | Завершён: PR #8 merged 3173d82; PR/push/main CI success Ubuntu/Windows |
 | M5 Real Cluster | Завершён: PR #9 merged 4fa9570, PR/push/main CI success; Windows318+24, ext4356/356, Docker1/1, Compose smoke |
-| M6 Snapshot | Local gate пройден: Windows348+41, ext4431/431, Docker1/1; remote PR/CI/merge впереди |
-| M7–M9 | Далее в активной цели полного завершения v1 |
+| M6 Snapshot | Завершён: PR10 merged e1c4629, PR/push/main CI success; Windows348+41, ext4431/431, Docker1/1 |
+| M7 Chaos Lab | Local gates passed: Windows416+41, Linux499/499, jqwik100 seeds, ten exact traces, actual10000/10000 seeds; remote gate pending |
+| M8–M9 | Далее в активной цели полного завершения v1 |
 | QL-001 | Выполнено в объёме M0: ADR-001 фиксирует scope/API baseline/failure model, отложенные вопросы привязаны к M1/M4+ |
 | QL-002 | Выполнено: PR #1 merged, реальный CI 42643809327 Ubuntu/Windows success |
 | QL-003 | Начальный объём выполнен: RaftCore, события/эффекты, DTO голосования/HardState, порты; ADR-002 задаёт ordering. Расширение log/apply/snapshot в M1–M6 |
@@ -68,8 +69,8 @@ M0–M5 завершены, последний PR #9 и main CI прошли. M6
 | QL-006 | Выполнено: PR #5 merged eabf1b3, CI PR 43718265515 / main 43718416419 success |
 | QL-007…QL-009 | Выполнены, CI/merge M2 подтверждены; классы расширены и переименованы в RaftNode/RaftSimulation в M3 |
 | QL-010…QL-012 | Реализованы и локально проверены: AppendEntries/durable repair, nextIndex/matchIndex, current-term commit, Figure 8 |
-| Локальный Git | Одна ветка feat/m6-snapshots от 4fa9570; main/origin/main обновлены после M5 |
-| GitHub | PR #9 merged 4fa9570c71a88f9c9fad1a5984a647c83dd6ed72; CI PR/main success. M6 пока локально |
+| Локальный Git | Одна ветка feat/m7-chaos-lab от e1c4629; main/origin/main обновлены после M6 |
+| GitHub | PR #10 merged e1c46292c1cc2df75341913b84aa19933be5a4a9; CI PR/main success. M7 пока локально |
 | Автор коммитов | Локально: `yergaliuly <244538599+yergaliuly@users.noreply.github.com>`; глобальный автор других проектов не изменён |
 | HTTPS-доступ к GitHub | Локальный Git Credential Manager содержит yergaliuly; его credential проверен через GitHub API `/user` и `/repos/yergaliuly/QuorumLab`, login совпал и `permissions.push=true` |
 | Java/JDK и Git | Локальная проверка: Temurin OpenJDK 21.0.12.1, javac 21.0.12.1; Git работает, main и origin/main совпали после push |
@@ -214,3 +215,5 @@ M4 принят PR #8, merge 3173d82, CI PR/push/main прошли. M5 тепе�
 Local final: Windows 342 registered / 318 non-skipped / 24 Linux skips, 34 suites, 60 executed tasks; WSL ext4 run-zNumkfzU 356/356, 34 suites, 49 executed/11 up-to-date; оба без build cache, failures/errors=0. Отдельный Docker gate 1/1 прошёл на image 5b9a6971dbee. Compose smoke подтвердил localhost bindings, non-root UID, ext4 volumes, API/dedup и полный graceful restart. Ошибка checkpoint write дала FAILED без success, оставшаяся пара работала. Slow request body закрыт за 5.789s в фактической container JVM.
 
 Реальные исправления: whole-body HTTP deadline, Docker bridge вместо internal без host mapping, постоянная semantics/membership compatibility. После final builds меняется только документация; source manifest и links сверяются перед commit. M5 ждёт remote CI/merge. Затем M6: snapshot format/store/manifest, log compaction/rotation, InstallSnapshot и crash matrix. Полная v1 ещё не закончена; цель остаётся active.
+
+Пройдено M7: фазы disk write/force/publication/completion, seeded network/drop/duplicate/reorder, FIFO pause и incarnation, полный canonical trace/base64, fingerprint actual classes, exact replay, unknown client history, MATCH vs PASS, exhaustive jqwik и учёт фактически выполненных seeds. Подробности и реальные ошибки — [CHAOS_LAB](CHAOS_LAB.md). Local gates закрыты; до merge M7 завершённым не считать.

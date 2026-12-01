@@ -4,7 +4,7 @@
 
 Главный результат — проверяемая корректность в заданной модели сбоев. Проект не предназначен для критичных данных или публичного production-развёртывания.
 
-**Статус на 1 декабря 2026:** M0–M5 приняты с успешным CI. M6 реализован и локально проверен: durable snapshots/compaction, chunked InstallSnapshot и восстановление KV/session state. Linux 431/431, Docker 1/1; Windows 348 non-skipped + 41 Linux skips. M6 ожидает PR/CI/merge. M7–M9 (полный chaos lab, validation, dashboard) продолжаются в активной цели завершения v1.
+**Статус на 1 декабря 2026:** M0–M6 приняты с успешным CI, последний PR #10. Durable snapshots/compaction, chunked InstallSnapshot и восстановление KV/session state проверены: Linux 431/431, Docker 1/1; Windows 348 non-skipped + 41 Linux skips. В работе M7 — полный chaos lab; validation/benchmarks и dashboard следуют в M8–M9.
 
 ## Сборка
 
@@ -38,6 +38,8 @@
 | [ADR-007](docs/adr/0007-real-node-network-and-identity.md) | Transport receipt, persistent identity/config compatibility, bounded runtime |
 | [Snapshots и compaction](docs/SNAPSHOTS.md) | Global indexes, generation manifest, streaming format, chunks, restore и cached CAS |
 | [ADR-008](docs/adr/0008-snapshot-generations-and-installation.md) | Atomic publication, install barrier, wire v2 и recovery policy |
+| [Chaos Lab](docs/CHAOS_LAB.md) | Virtual disk/network, pause, полные traces, replay, CLI и seed campaigns |
+| [ADR-009](docs/adr/0009-deterministic-chaos-and-replay.md) | Разделение фаз, канонические артефакты, fingerprint и честный учёт gates |
 | [ADR-001](docs/adr/0001-scope-consistency-and-failure-model.md) | Границы v1, согласованность, модель отказов и отложенные решения |
 | [ADR-002](docs/adr/0002-core-events-and-virtual-time.md) | Решения об идентификаторах, persist completion и порядке событий |
 | [ADR-003](docs/adr/0003-wal-checkpoint-and-recovery.md) | Протокол сохранения WAL, recovery policy, границы гарантий |
@@ -54,6 +56,6 @@
 
 Последовательность: фундамент → storage → выборы → репликация → KV и клиент → реальный кластер → snapshots → расширенная симуляция → глубокая проверка → dashboard и демонстрация. Минимальный симулятор развивается с первых этапов.
 
-Реальный кластер запускается по [RUNNING](docs/RUNNING.md). Snapshot implementation проходит final M6 gates; полный chaos lab и dashboard остаются следующими этапами.
+Реальный кластер со snapshots запускается по [RUNNING](docs/RUNNING.md). Полный chaos lab и dashboard остаются следующими этапами.
 
 Лицензия кода проекта — [MIT](LICENSE). Зависимости сохраняют собственные лицензии.

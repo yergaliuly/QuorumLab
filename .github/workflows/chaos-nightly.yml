@@ -1,0 +1,57 @@
+name: Chaos nightly
+
+on:
+  schedule:
+    - cron: '17 20 * * *'
+  workflow_dispatch:
+    inputs:
+      start-seed:
+        description: First seed in the 10000-seed range
+        required: true
+        default: '0'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chaos-nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  campaign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Java 21
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Gradle and validate Wrapper
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
+      - name: Test 100 seeds and ten full regression traces
+        run: ./gradlew --no-daemon --no-build-cache --console=plain :quorum-simulator:test :quorum-simulator:installDist
+      - name: Execute 10000 seeds within explicit budget
+        env:
+          FIRST_SEED: ${{ inputs.start-seed || '0' }}
+        run: >-
+          quorum-simulator/build/install/quorum-simulator/bin/quorum-simulator campaign
+          --start-seed "$FIRST_SEED" --seeds 10000
+          --output quorum-simulator/build/reports/chaos/nightly
+          --commit "$GITHUB_SHA" --budget-seconds 1800
+      - name: Preserve actual seed counts and failing cases
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chaos-nightly-${{ github.run_id }}
+          path: |
+            quorum-simulator/build/reports/
+            quorum-simulator/build/test-results/
+          if-no-files-found: warn
+          retention-days: 14
