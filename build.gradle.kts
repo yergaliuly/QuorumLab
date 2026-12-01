@@ -3,10 +3,16 @@ import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.api.tasks.testing.Test
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.api.tasks.wrapper.Wrapper
+import org.gradle.api.tasks.SourceSetContainer
+import org.gradle.testing.jacoco.plugins.JacocoPluginExtension
+import org.gradle.testing.jacoco.tasks.JacocoReport
+import org.gradle.testing.jacoco.tasks.JacocoCoverageVerification
 
 plugins {
     base
+    jacoco
 }
+extensions.configure<JacocoPluginExtension> { toolVersion = "0.8.16" }
 
 allprojects {
     group = "io.github.yergaliuly.quorumlab"
@@ -15,6 +21,8 @@ allprojects {
 
 subprojects {
     apply(plugin = "java-library")
+    apply(plugin = "jacoco")
+    extensions.configure<JacocoPluginExtension> { toolVersion = "0.8.16" }
 
     extensions.configure<JavaPluginExtension> {
         toolchain {
@@ -59,6 +67,38 @@ tasks.named("check") {
 
 tasks.named("build") {
     dependsOn(subprojects.map { it.tasks.named("build") })
+}
+
+// Aggregate test JVM observations of the actual core classes, without excluding difficult branches.
+// Spawned NodeMain JVMs and Docker processes are not instrumented and are not falsely counted here.
+val coreSources = project(":quorum-core").extensions.getByType<SourceSetContainer>()["main"]
+val coreCoverageData = files(subprojects.map { it.layout.buildDirectory.file("jacoco/test.exec") })
+val coreCoverageReport by tasks.registering(JacocoReport::class) {
+    group = "verification"
+    description = "Reports core coverage from all module test JVMs; real child JVMs are outside this dataset."
+    dependsOn(subprojects.map { it.tasks.named("test") })
+    executionData.from(provider { coreCoverageData.filter { it.exists() } })
+    sourceDirectories.from(coreSources.allJava.srcDirs)
+    classDirectories.from(coreSources.output.classesDirs)
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+        csv.required.set(true)
+    }
+}
+tasks.register<JacocoCoverageVerification>("verifyCoreCoverage") {
+    group = "verification"
+    description = "Requires at least90% line and80% branch coverage of all actual core classes."
+    dependsOn(coreCoverageReport)
+    executionData.from(provider { coreCoverageData.filter { it.exists() } })
+    sourceDirectories.from(coreSources.allJava.srcDirs)
+    classDirectories.from(coreSources.output.classesDirs)
+    violationRules {
+        rule {
+            limit { counter = "LINE"; value = "COVEREDRATIO"; minimum = "0.90".toBigDecimal() }
+            limit { counter = "BRANCH"; value = "COVEREDRATIO"; minimum = "0.80".toBigDecimal() }
+        }
+    }
 }
 
 tasks.named<Wrapper>("wrapper") {

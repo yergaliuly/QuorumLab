@@ -47,9 +47,19 @@ jobs:
         if: runner.os == 'Linux'
         run: docker build --tag quorumlab:local --file deploy/Dockerfile quorum-node/build/install/quorum-node
 
+      - name: Verify actual core coverage
+        if: runner.os == 'Linux'
+        run: ./gradlew --no-daemon --console=plain verifyCoreCoverage
+
+      - name: Check histories with independent Porcupine model
+        if: runner.os == 'Linux'
+        run: |
+          bash scripts/setup-validation-go.sh
+          bash scripts/test-porcupine.sh
+
       - name: Test isolated Docker cluster
         if: runner.os == 'Linux'
-        run: ./gradlew --no-daemon --no-build-cache --console=plain :quorum-integration:dockerTest
+        run: ./gradlew --no-daemon --no-build-cache --console=plain :quorum-integration:dockerTest "-PexternalChecker=$PWD/validation/porcupine/build/quorumlab-porcupine"
 
       - name: Upload reports when present
         if: ${{ always() }}

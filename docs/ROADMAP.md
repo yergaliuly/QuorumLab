@@ -1,6 +1,6 @@
 # Дорожная карта QuorumLab
 
-Основание: [ТЗ v1.0](TECHNICAL_SPECIFICATION.md). Статус 1 декабря 2026: **M0–M3 завершены, M4 прошёл локальный gate (Linux 335/335, Windows 302 non-skipped).** Активная цель — полная v1 M0–M9; ассистент разрешённо выполняет push/PR/merge. M4 CI/merge ещё проверяются, M5–M9 впереди.
+Основание: [ТЗ v1.0](TECHNICAL_SPECIFICATION.md). Статус 1 декабря 2026: **M0–M7 завершены, включая PR/main CI; M8 в работе.** Активная цель — полная v1 M0–M9; ассистент разрешённо выполняет push/PR/merge. M8: внешний checker и реальные faults проверены, выполняется полная нагрузочная матрица/финальная приёмка. M9 ещё впереди.
 
 ## Порядок и зависимости
 
@@ -107,7 +107,7 @@
 - [x] Добавить status, structured logs, role/term/leader/commit/applied/RPC/latency/failure counters.
 - [x] Подготовить Docker Compose и multiprocess/Testcontainers tests: private bridge, API только localhost.
 - [x] Проверить один отказ, потерю большинства, возвращение старого лидера, restart всех узлов и checkpoint write failure.
-- [ ] Подтвердить CI/merge M5 (local gate: Linux 356/356 + Docker 1/1, Windows 318+24 skips).
+- [x] Подтвердить CI/merge M5: PR9/merge4fa9570, PR/push/main CI success (local gate: Linux356/356 + Docker1/1, Windows318+24 skips).
 
 **Gate:** три процесса выполняют API-сценарии; при отказе одного работающая пара продолжает прогресс, при недоступном quorum нет ложного успеха. Подтверждённые данные переживают restart. T-03…T-11/T-18 проверены на применимых реальных сценариях.
 
@@ -140,17 +140,21 @@ Gate пройден 1 декабря: Windows 348 non-skipped/41 Linux skips, ex
 
 **Gate:** сохранённые counterexamples воспроизводятся на том же build; T-16 и применимые fault scenarios проходят. Цели: PR 100 seeds + 10 regression traces, nightly ≥10 000 seeds. Недостигнутый бюджет отмечается явно. Минимизация trace — дополнительное расширение, не замена сохранению исходной трассы.
 
+Gate пройден: PR11 merged2aa11b6, PR/push/main CI success; local Windows416+41skips/ext4499/499; actual10000/10000 local и GitHub nightly46659268921, полные rows SHA совпали. [Raw evidence](evidence/m7/README.md).
+
 ## M8 — Deep Validation
 
 **Результат:** независимая проверка гарантий и воспроизводимые измерения.
 
-- [ ] Интегрировать внешний checker (Knossos/Jepsen или Porcupine), сверить формат и семантику неизвестных исходов.
-- [ ] Провести реальные network fault, disk failure и многопроцессные recovery-сценарии.
-- [ ] Пройти всю T-01…T-18 acceptance matrix, включая негативные условия.
-- [ ] Запустить нагрузку: concurrency 1/8/32/64, разные GET/PUT, значения 128 B/1 KiB/64 KiB, без/с faults.
-- [ ] Измерить throughput, median/p95/p99, retries, queue depth, CPU/RAM, fsync/election/recovery и bytes/op.
-- [ ] Опубликовать benchmark manifest: железо, ОС, JVM, storage, конфигурация, workload, commit и raw results.
-- [ ] Описать фактическое coverage, достигнутые gates и оставшиеся ограничения.
+- [x] Интегрировать внешний checker Porcupine, сверить формат и семантику неизвестных исходов: Go22 tests,100 cross-check histories + explicit negative/unknown cases.
+- [x] Провести реальные network fault, disk failure и многопроцессные recovery-сценарии: Docker5/5, четыре новые histories PorcupineOk; [свидетельства](evidence/m8/network/README.md).
+- [x] Пройти всю T-01…T-18 acceptance matrix, включая негативные условия.
+- [x] Запустить нагрузку: concurrency 1/8/32/64, разные GET/PUT, значения 128 B/1 KiB/64 KiB, без/с faults.
+- [x] Измерить throughput, median/p95/p99, retries, queue depth, CPU/RAM, fsync/election/recovery и bytes/op.
+- [x] Опубликовать benchmark manifest: железо, ОС, JVM, storage, конфигурация, workload, commit и raw results.
+- [x] Описать фактическое coverage, достигнутые gates и оставшиеся ограничения.
+
+Локальные gates: [520 Linux tests,5 Docker,72 benchmarks,coverage и audit](evidence/m8/README.md). Remote M8 PR/main CI/merge пока ожидаются.
 
 **Gate:** обязательные тесты проходят, нет известных нерешённых safety/linearizability violations, внешняя проверка и результаты воспроизводимы. Скоростные ориентиры не достигаются ослаблением correctness.
 

@@ -29,6 +29,7 @@ public final class NodeRuntime implements AutoCloseable {
     private final Map<Long,Pending> pending=new HashMap<>();
     private final AtomicBoolean running=new AtomicBoolean(),closed=new AtomicBoolean();
     private final AtomicLong rejected=new AtomicLong(),walWrites=new AtomicLong(),walNanos=new AtomicLong(),walFailures=new AtomicLong(),completed=new AtomicLong();
+    private final io.github.yergaliuly.quorumlab.storage.wal.LatencyHistogram persistLatency=new io.github.yergaliuly.quorumlab.storage.wal.LatencyHistogram();
     private final AtomicLong snapshotsCreated=new AtomicLong(),snapshotsInstalled=new AtomicLong(),snapshotNanos=new AtomicLong(),snapshotFailures=new AtomicLong(),snapshotReceivedBytes=new AtomicLong();
     private long snapshotObservedApplied=-1;
     private final Thread loop;
@@ -65,6 +66,8 @@ public final class NodeRuntime implements AutoCloseable {
         var result=new LinkedHashMap<>(snapshot);var net=transport.metrics();
         result.put("queueDepth",inputs.size());result.put("queueCapacity",config.queueCapacity());result.put("rpcSent",net.sent());result.put("rpcReceived",net.received());
         result.put("rpcFailed",net.failed());result.put("rpcDropped",net.dropped());result.put("rpcInFlight",net.inFlight());
+        result.put("rpcSentPayloadBytes",net.sentPayloadBytes());result.put("rpcReceivedPayloadBytes",net.receivedPayloadBytes());
+        result.put("walIo",data.store().walMetrics());result.put("walPersistLatency",persistLatency.snapshot());result.put("process",ProcessMetrics.sample());
         result.put("admissionRejected",rejected.get());result.put("walWrites",walWrites.get());result.put("walNanos",walNanos.get());result.put("walFailures",walFailures.get());result.put("completedRequests",completed.get());
         result.put("snapshotCreatedCount",snapshotsCreated.get());result.put("snapshotInstalledCount",snapshotsInstalled.get());result.put("snapshotNanos",snapshotNanos.get());result.put("snapshotFailures",snapshotFailures.get());result.put("snapshotReceivedBytes",snapshotReceivedBytes.get());
         return Collections.unmodifiableMap(result);
@@ -143,8 +146,9 @@ public final class NodeRuntime implements AutoCloseable {
                 long start=System.nanoTime();var completions=new ArrayDeque<RaftEvent>();
                 try { new WalStorage(data.wal(),completions).persist(persist); }
                 catch(RuntimeException failure) { completions.add(new RaftEvent.PersistFailed(persist.id(),failure.toString())); }
-                walWrites.incrementAndGet();walNanos.addAndGet(System.nanoTime()-start);
-                var done=completions.remove();if(done instanceof RaftEvent.PersistFailed)walFailures.incrementAndGet();deliver(done);
+                long elapsed=System.nanoTime()-start;walWrites.incrementAndGet();walNanos.addAndGet(elapsed);
+                var done=completions.remove();boolean success=!(done instanceof RaftEvent.PersistFailed);
+                persistLatency.record(elapsed,success);if(!success)walFailures.incrementAndGet();deliver(done);
             });
             case Effect.SendRpc send -> transport.send(send);
             case Effect.ScheduleTimer timer -> {

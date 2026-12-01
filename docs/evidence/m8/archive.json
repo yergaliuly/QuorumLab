@@ -1,0 +1,9 @@
+{
+  "format": "tar+xz",
+  "publication": "Pending milestone release after successful CI",
+  "bytes": 210314328,
+  "sha256": "f29b333f7227f58cd175f4e37db3c6f1c863dcbda74e7c08d910cf5a02fcce38",
+  "file": "quorumlab-m8-evidence.tar.xz",
+  "scope": "72 raw benchmark cases, provenance, independent rechecks, JFR, repeat/negative runs, Linux unit/Docker/external/coverage reports",
+  "integrity": "xz --test passed"
+}

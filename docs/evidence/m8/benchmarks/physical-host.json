@@ -1,0 +1,14 @@
+{
+  "capturedUtc": "2026-12-01T14:47:44.2692158Z",
+  "cpu": {
+    "Name": "AMD Ryzen 7 7745HX with Radeon Graphics        ",
+    "NumberOfCores": 8,
+    "NumberOfLogicalProcessors": 16
+  },
+  "ramBytes": 33521766400,
+  "disks": {
+    "FriendlyName": "CT1000P3PSSD8",
+    "MediaType": "SSD",
+    "Size": 1000204886016
+  }
+}

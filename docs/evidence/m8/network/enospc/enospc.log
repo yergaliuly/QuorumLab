@@ -1,0 +1,4 @@
+dd: error writing '/var/lib/quorumlab/node/enospc-fixture': No space left on device
+508+0 records in
+507+0 records out
+2076672 bytes (2.1 MB, 2.0 MiB) copied, 0.00200433 s, 1.0 GB/s

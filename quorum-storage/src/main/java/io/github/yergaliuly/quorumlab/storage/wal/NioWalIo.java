@@ -16,8 +16,11 @@ class NioWalIo implements WalIo {
     private static final String LOCK = "writer.lock";
     private static final Set<Path> JVM_OWNERS = Collections.synchronizedSet(new HashSet<>());
     private final Path directory;
+    private final WalMetrics metrics;
 
-    NioWalIo(Path directory) throws IOException {
+    NioWalIo(Path directory) throws IOException {this(directory,new WalMetrics());}
+    NioWalIo(Path directory,WalMetrics metrics) throws IOException {
+        this.metrics=java.util.Objects.requireNonNull(metrics);
         this.directory = directory.toRealPath();
         if (!Files.isDirectory(this.directory) || this.directory.getParent() == null) {
             throw new IOException("WAL needs an existing non-root data directory: " + directory);
@@ -64,7 +67,7 @@ class NioWalIo implements WalIo {
         var channel = createNew
                 ? FileChannel.open(path, CREATE_NEW, READ, WRITE, LinkOption.NOFOLLOW_LINKS)
                 : FileChannel.open(path, READ, WRITE, LinkOption.NOFOLLOW_LINKS);
-        return new ChannelHandle(channel);
+        return new ChannelHandle(channel,metrics);
     }
 
     @Override public void replaceCheckpoint() throws IOException {
@@ -79,16 +82,16 @@ class NioWalIo implements WalIo {
     @Override public void syncDirectory() throws IOException { forceDirectory(directory); }
     @Override public void syncParent() throws IOException { forceDirectory(directory.getParent()); }
 
-    private static void forceDirectory(Path directory) throws IOException {
-        try (var channel = FileChannel.open(directory, READ)) { channel.force(true); }
+    private void forceDirectory(Path directory) throws IOException {
+        try (var channel = FileChannel.open(directory, READ)) { metrics.force(true,()->channel.force(true)); }
     }
 
-    private record ChannelHandle(FileChannel channel) implements Handle {
-        @Override public int read(ByteBuffer target, long position) throws IOException { return channel.read(target, position); }
-        @Override public int write(ByteBuffer source, long position) throws IOException { return channel.write(source, position); }
+    private record ChannelHandle(FileChannel channel,WalMetrics metrics) implements Handle {
+        @Override public int read(ByteBuffer target, long position) throws IOException { int bytes=channel.read(target, position);metrics.read(bytes);return bytes; }
+        @Override public int write(ByteBuffer source, long position) throws IOException { int bytes=channel.write(source, position);metrics.written(bytes);return bytes; }
         @Override public long size() throws IOException { return channel.size(); }
         @Override public void truncate(long size) throws IOException { channel.truncate(size); }
-        @Override public void force() throws IOException { channel.force(true); }
+        @Override public void force() throws IOException { metrics.force(false,()->channel.force(true)); }
         @Override public void close() throws IOException { channel.close(); }
     }
 }

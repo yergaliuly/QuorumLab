@@ -1,0 +1,92 @@
+Source checkout: /mnt/c/Daniyar/MyProjects/MyOwn/QuorumLab
+Snapshot: /home/amateru/quorumlab-lab/runs/run-g2APVOFI/source
+Data directory: /home/amateru/quorumlab-lab/data
+Source HEAD: 2aa11b6b96aad9bb25c5962117528de61e823159
+
+Source working tree (empty means clean):
+ M .gitattributes
+ M .github/workflows/ci.yml
+ M README.md
+ M build.gradle.kts
+ M docs/ACCEPTANCE.md
+ M docs/EXECUTION_LEDGER.md
+ M docs/PROJECT_STATE.md
+ M docs/ROADMAP.md
+ M docs/RUNNING.md
+ M docs/evidence/m7/README.md
+ M quorum-bench/build.gradle.kts
+ M quorum-checker/build.gradle.kts
+ M quorum-integration/build.gradle.kts
+ M quorum-node/src/main/java/io/github/yergaliuly/quorumlab/node/NodeRuntime.java
+ M quorum-node/src/test/java/io/github/yergaliuly/quorumlab/node/NodeRuntimeTest.java
+ M quorum-simulator/src/test/resources/regressions/seed-0/manifest.json
+ M quorum-simulator/src/test/resources/regressions/seed-1/manifest.json
+ M quorum-simulator/src/test/resources/regressions/seed-2/manifest.json
+ M quorum-simulator/src/test/resources/regressions/seed-3/manifest.json
+ M quorum-simulator/src/test/resources/regressions/seed-4/manifest.json
+ M quorum-simulator/src/test/resources/regressions/seed-5/manifest.json
+ M quorum-simulator/src/test/resources/regressions/seed-6/manifest.json
+ M quorum-simulator/src/test/resources/regressions/seed-7/manifest.json
+ M quorum-simulator/src/test/resources/regressions/seed-8/manifest.json
+ M quorum-simulator/src/test/resources/regressions/seed-9/manifest.json
+ M quorum-storage/src/main/java/io/github/yergaliuly/quorumlab/storage/snapshot/SnapshotStore.java
+ M quorum-storage/src/main/java/io/github/yergaliuly/quorumlab/storage/wal/FileWal.java
+ M quorum-storage/src/main/java/io/github/yergaliuly/quorumlab/storage/wal/NioWalIo.java
+ M quorum-transport/src/main/java/io/github/yergaliuly/quorumlab/transport/GrpcTransport.java
+ M quorum-transport/src/test/java/io/github/yergaliuly/quorumlab/transport/GrpcTransportTest.java
+?? docs/BENCHMARKS.md
+?? docs/VALIDATION.md
+?? docs/adr/0010-independent-validation-and-measurements.md
+?? docs/evidence/m7/campaign-10000/github-summary.json
+?? docs/evidence/m8/
+?? docs/superpowers/plans/2026-12-01-m8-deep-validation.md
+?? docs/superpowers/specs/2026-12-01-deep-validation-design.md
+?? quorum-bench/src/
+?? quorum-checker/src/main/java/io/github/yergaliuly/quorumlab/checker/ExternalHistory.java
+?? quorum-checker/src/main/java/io/github/yergaliuly/quorumlab/checker/ExternalHistoryCodec.java
+?? quorum-checker/src/test/java/io/github/yergaliuly/quorumlab/checker/ExternalHistoryCodecTest.java
+?? quorum-integration/src/test/java/io/github/yergaliuly/quorumlab/integration/ClientHistoryTest.java
+?? quorum-integration/src/test/java/io/github/yergaliuly/quorumlab/integration/DiskFullIntegrationTest.java
+?? quorum-integration/src/test/java/io/github/yergaliuly/quorumlab/integration/ExternalCheckerIntegrationTest.java
+?? quorum-integration/src/test/java/io/github/yergaliuly/quorumlab/integration/NetworkFaultIntegrationTest.java
+?? quorum-integration/src/testFixtures/
+?? quorum-node/src/main/java/io/github/yergaliuly/quorumlab/node/ProcessMetrics.java
+?? quorum-node/src/test/java/io/github/yergaliuly/quorumlab/node/ProcessMetricsTest.java
+?? quorum-storage/src/main/java/io/github/yergaliuly/quorumlab/storage/wal/LatencyHistogram.java
+?? quorum-storage/src/main/java/io/github/yergaliuly/quorumlab/storage/wal/WalMetrics.java
+?? quorum-storage/src/test/java/io/github/yergaliuly/quorumlab/storage/wal/WalMetricsTest.java
+?? scripts/benchmark-wsl.sh
+?? scripts/combine-bench.py
+?? scripts/profile-bench.sh
+?? scripts/setup-validation-go.sh
+?? scripts/test-bench-failure.sh
+?? scripts/test-porcupine.sh
+?? scripts/verify-bench.py
+?? validation/
+
+Kernel:
+6.18.33.2-microsoft-standard-WSL2
+
+Distribution:
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04.1 LTS (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=resolute
+LOGO=ubuntu-logo
+
+Filesystem:
+TARGET SOURCE   FSTYPE OPTIONS
+/      /dev/sdd ext4   rw,relatime,discard,errors=remount-ro,data=ordered
+
+Java:
+openjdk version "21.0.13.0.3" 2026-10-24
+OpenJDK Runtime Environment (build 21.0.13.0.3+1-1-26.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 21.0.13.0.3+1-1-26.04.1-Ubuntu, mixed mode, sharing)

@@ -44,6 +44,8 @@ public final class FileWal implements AutoCloseable {
     /** Recovery requires existing valid metadata; a missing store is never interpreted as empty. */
     public static FileWal open(Path directory) throws IOException { return open(new NioWalIo(directory)); }
     public static FileWal open(Path directory,LogPosition base) throws IOException { return open(new NioWalIo(directory),base); }
+    public static FileWal create(Path directory,LogPosition base,WalMetrics metrics) throws IOException {return create(new NioWalIo(directory,metrics),UUID.randomUUID(),base);}
+    public static FileWal open(Path directory,LogPosition base,WalMetrics metrics) throws IOException {return open(new NioWalIo(directory,metrics),base);}
 
     static FileWal create(WalIo io, UUID id) throws IOException {
         return create(io,id,LogPosition.empty());
