@@ -119,3 +119,7 @@ M2 реализован по прямому запросу в feat/m2-leader-ele
 ## Предлагаемый журнал решений
 
 В M0 подготовить ADR-001: scope, fixed membership, consistency/failure model; ADR-002: pure event core и effect ordering; ADR-003: sync durability и Linux storage; ADR-004: log-based reads и условия возможного ReadIndex. Это темы будущих ADR, не уже утверждённые документы.
+
+## Уточнения M4, 1 декабря 2026
+
+O-05…O-08 закрыты [ADR-006](adr/0006-kv-session-and-client-semantics.md): missing/tombstone revisions, same-value PUT, seq consumption, canonical bytes/hash, cached mutation results и unknown retry. O-11 реализован для bounded short histories (18 operations, explicit INCONCLUSIVE); внешний checker остаётся M8. O-09 HTTP/gRPC mapping и O-10 durable snapshots — следующие этапы. Пользователь выбрал MIT и разрешил самостоятельные push/PR/merge до завершения всей v1.

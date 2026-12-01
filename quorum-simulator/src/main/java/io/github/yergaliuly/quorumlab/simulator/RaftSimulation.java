@@ -2,6 +2,8 @@ package io.github.yergaliuly.quorumlab.simulator;
 
 import io.github.yergaliuly.quorumlab.core.*;
 import java.util.*;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 /** Three-node deterministic lab with independent durable-log and applied-prefix safety checks. */
 public final class RaftSimulation {
@@ -33,6 +35,7 @@ public final class RaftSimulation {
         RaftNode core;
         RaftState durable = RaftState.initial();
         final List<LogEntry> applied=new ArrayList<>();
+        Consumer<LogEntry> application;
         Effect.PersistBatch pending;
         DiskFailure nextFailure = DiskFailure.NONE;
         Node(NodeId id) { this.id = id; }
@@ -50,11 +53,17 @@ public final class RaftSimulation {
     private final Map<Long,LogEntry> appliedHistory=new TreeMap<>();
     private final Map<RequestKey,RaftRpc.AppendEntries> requests=new HashMap<>();
     private final int maxAppendEntries;
+    private final Function<NodeId,Consumer<LogEntry>> applicationFactory;
 
     public RaftSimulation(List<NodeId> voters, long seed, Timing timing) {
         this(voters,seed,timing,Map.of(),RaftRpc.MAX_ENTRIES);
     }
     public RaftSimulation(List<NodeId> voters,long seed,Timing timing,Map<NodeId,RaftState> recovered,int maxAppendEntries) {
+        this(voters,seed,timing,recovered,maxAppendEntries,id->entry->{ });
+    }
+    public RaftSimulation(List<NodeId> voters,long seed,Timing timing,Map<NodeId,RaftState> recovered,int maxAppendEntries,
+                          Function<NodeId,Consumer<LogEntry>> applicationFactory) {
+        this.applicationFactory=Objects.requireNonNull(applicationFactory,"applicationFactory");
         this.voters = List.copyOf(voters).stream().sorted(Comparator.comparing(NodeId::value)).toList();
         if (this.voters.size() != 3 || new HashSet<>(this.voters).size() != 3) {
             throw new IllegalArgumentException("Three distinct voters required");
@@ -109,7 +118,7 @@ public final class RaftSimulation {
                     }
                     LogEntry previous=appliedHistory.putIfAbsent(entry.index(),entry);
                     if(previous!=null && !previous.equals(entry))throw new AssertionError("State-machine safety violated");
-                    node.applied.add(entry);
+                    node.application.accept(entry); node.applied.add(entry);
                 }
                 scheduler.scheduleAfter(timing.completionDelayNanos(),node.id,
                         new Delivery.Input(node.incarnation,new RaftEvent.ApplyCompleted(apply.request().id())));
@@ -124,6 +133,8 @@ public final class RaftSimulation {
         for (int i=0; i<count; i++) if (!step()) break;
     }
     public RaftNode.Status status(NodeId id) { return node(id).core.status(); }
+    public long incarnation(NodeId id) { return node(id).incarnation; }
+    public long nowNanos() { return scheduler.nowNanos(); }
     public HardState durableState(NodeId id) { return node(id).durable.hardState(); }
     public List<LogEntry> durableLog(NodeId id) { return node(id).durable.log(); }
     public List<LogEntry> applied(NodeId id) { return List.copyOf(node(id).applied); }
@@ -189,6 +200,7 @@ public final class RaftSimulation {
         long seed = seeds.nextLong();
         var config = new RaftConfig(node.id, voters, node.incarnation, timing.minElectionNanos(), timing.maxElectionNanos(), timing.heartbeatNanos(),maxAppendEntries);
         node.core = new RaftNode(config, node.durable, new SeededRandomSource(seed)); node.applied.clear();
+        node.application=Objects.requireNonNull(applicationFactory.apply(node.id),"application");
         log(node.id, "boot incarnation=" + node.incarnation + " randomSeed=" + seed + " recovered=" + node.durable);
         deliver(node, new RaftEvent.Start());
     }
