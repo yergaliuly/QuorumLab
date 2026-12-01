@@ -95,7 +95,7 @@ Workflow запускается при push, pull request и вручную. М�
 
 Фактические результаты и команды записаны в [PROJECT_STATE](PROJECT_STATE.md). Для проверки JUnit использовался временный тест с Java 21 record pattern/switch и проверкой версии тестовой JVM. Сначала намеренно неверное ожидание делало сборку красной, затем корректное — зелёной. Probe подключался init script из игнорируемого `tmp/` и не входит в репозиторий или обычный `test`.
 
-CI PR #1–#6 и main после merge подтверждён на Ubuntu/Windows. M3 добавил 31 случай к прежним 256: Linux 287/287, Windows XML 273 registered / 256 non-skipped / 17 skipped Linux methods. Финальный Windows build использовал 7 cached tasks; WSL выполнялся без build cache. HTML/XML находятся в quorum-{core,simulator,storage,integration}/build/reports/tests/test и build/test-results/test; их собирает существующий workflow. CI M3 ожидает пользовательского push.
+CI PR #1–#7 и main подтверждены на Ubuntu/Windows. M4 добавил 48 JUnit/property cases: Linux 335/335, Windows 321 registered / 302 non-skipped / 19 Linux skips. jqwik 1.9.3 подключён test-only к quorum-kv; одна property выполняет 500 trials. Последние Windows/WSL builds выполнены без build cache. CI M4 ожидает push; отчёты собираются существующим workflow.
 
 Первоначальная WSL-сборка выполнялась из `/mnt/c`. Теперь [test-wsl.sh](../scripts/test-wsl.sh) создаёт отдельный снимок на ext4 и выполняет `clean test build --no-build-cache`. В quorum-storage и quorum-integration java.io.tmpdir направлен в module build/tmp/test-files: системный /tmp может быть tmpfs. Linux-тесты проверяют путь/FS, WAL crash boundaries и связку RaftNode/Storage/recovery. Это проверка API/протокола/process crash, не hardware power loss. [Разбор WAL](WAL_STORAGE.md), [выборы](ELECTIONS.md).
 

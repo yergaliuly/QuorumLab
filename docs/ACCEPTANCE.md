@@ -258,3 +258,27 @@ QL-010…QL-012, `feat/m3-log-replication` от merge 6e05e41. [Дизайн](su
 Непредвиденная ошибка была на компиляции нового тестового seed-helper: пропущен throws IOException для FileWal.persist. Сигнатура исправлена, integration compile и реальные Linux tests прошли. Намеренная mutation-проверка отдельно от этой ошибки; алгоритмических failures в итоговых прогонах нет.
 
 Покрыты FR-03 и протокольные части T-03/T-04/T-05/T-06/T-07/T-08 без KV/API. Клиентские PUT/GET outcomes, S-08 в полном смысле клиентского успеха, S-09/S-10, snapshots, настоящая сеть/три отдельных процесса и физический power loss остаются будущими gates. Это экспериментальные safety-проверки в описанной модели, не формальное доказательство Raft.
+
+## M3 remote gate и M4 local gate, 1 декабря 2026
+
+PR #7 merged `005ed0fba3fd7bea397aeca3da5841de01cf5c8b` через GitHub CLI yergaliuly по новому разрешению пользователя. [PR CI 43724749466](https://github.com/yergaliuly/QuorumLab/actions/runs/43724749466), push 43724697374 и [main CI 46624778212](https://github.com/yergaliuly/QuorumLab/actions/runs/46624778212) success, Ubuntu/Windows. M3 завершён.
+
+M4 ветка feat/m4-kv-client от 005ed0f: [ADR-006](adr/0006-kv-session-and-client-semantics.md), [design](superpowers/specs/2026-12-01-kv-client-design.md). Фактический local gate:
+
+| Проверка | Результат |
+|---|---|
+| KV unit/codec | 12 state + 5 codec cases: PUT/GET/DELETE/CAS, ABA/tombstone, dedup/conflict/stale/gap/capacity, strict UTF-8/limits, golden encoding/incomplete/trailing, image validation |
+| Property | 1 jqwik property, фактически 500 checks с seed=20261201, scripts до 80 steps; independent map comparison и полный replay |
+| SDK | 8 cases: одинаковые retry bytes/seq, bounded attempts, сохранение pending, запрет overlap/reentrancy, hint rotation, IOException unknown, seq-consuming outcomes |
+| Independent checker | 9 cases: sequential/concurrent, stale-read violation, unknown mutation include/omit, dedup, tombstone/CAS, monotonic revision, invalid intervals, budget INCONCLUSIVE |
+| KV simulation | 11 cases: quorum/apply before response, minority GET, no majority, failover/lost response, cached mismatch, all-node restart, concurrent PUT/CAS, SDK rediscovery; 30 short failover histories в одном case |
+| Real WAL integration | 2 новых Linux cases: successful CAS result retained после reopen и duplicate; committed-only replay с tombstone и более новым uncommitted suffix |
+| Negative mutation | Отключение dedup сделало 2 tests красными: PUT revision 3 вместо 1, CAS OK вместо прежнего mismatch. Guard восстановлен до final builds |
+| Windows | clean test build --no-build-cache SUCCESS, 321 registered / 302 non-skipped / 19 Linux skips, 0 failures/errors; 42 tasks executed |
+| WSL/ext4 | fresh scripts/test-wsl.sh SUCCESS, 335/335 cases, 0 failures/errors/skips, 25 suites; 31 tasks executed, 11 up-to-date, без cache |
+
+48 новых случаев + 287 прежних = 335 Linux invocations. Generated scripts и 30 histories не выдаются за дополнительные JUnit cases. Test-only jqwik 1.9.3, production dependencies между собственными модулями; pure core guards прошли.
+
+Evidence: `/home/amateru/quorumlab-lab/runs/run-KyofCJpe/`, source HEAD 005ed0f + dirty M4, source.sha256/environment.txt/build.log и XML. System-out storage/integration подтверждает ext4 temp files; jqwik report — 500 tries/checks. Windows и RED/probe logs — ignored tmp/m4-*.log. После final build менялась только документация; source hashes сверяются перед commit.
+
+Закрыт M4 gate для test runtime: T-09/T-10/T-11 и применимые KV части T-03…T-06/T-18. Real HTTP/gRPC/three-process scenarios остаются M5, durable snapshots M6, внешний checker и performance M8. Короткий exhaustive checker имеет явный budget, не является формальным доказательством всех возможных histories. Real WAL replay в этих tests выполняется в одной JVM, не выдаётся за power loss.

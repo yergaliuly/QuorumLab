@@ -1,6 +1,6 @@
 # Дорожная карта QuorumLab
 
-Основание: [ТЗ v1.0, разделы 8–11](TECHNICAL_SPECIFICATION.md). Статус на 15 ноября 2026: **M0–M2 завершены после CI/merge PR #6. M3 реализован и локально проверен: Windows 256 non-skipped, WSL/ext4 287/287.** CI/merge M3 ожидают пользовательского push; M4–M9 не начаты.
+Основание: [ТЗ v1.0](TECHNICAL_SPECIFICATION.md). Статус 1 декабря 2026: **M0–M3 завершены, M4 прошёл локальный gate (Linux 335/335, Windows 302 non-skipped).** Активная цель — полная v1 M0–M9; ассистент разрешённо выполняет push/PR/merge. M4 CI/merge ещё проверяются, M5–M9 впереди.
 
 ## Порядок и зависимости
 
@@ -74,7 +74,7 @@
 - [x] Добавить NO_OP нового лидера; проверить возврат старого лидера и сохранность committed prefix.
 - [x] Добавить Figure 8 regression и assertions log matching/leader completeness/state-machine safety.
 
-**Локальный gate выполнен:** Figure 8/safety simulation и real-WAL integration прошли; mutation probe без current-term guard дал ожидаемые падения (commit 2 вместо 0). WSL/ext4 run-AIH1CRxD: 287/287, Windows XML 256 non-skipped + 17 skipped. [ADR-005](adr/0005-durable-log-replication.md), [объяснение](REPLICATION.md). Remote gate ожидает CI/merge.
+**Локальный gate выполнен:** Figure 8/safety simulation и real-WAL integration прошли; mutation probe без current-term guard дал ожидаемые падения (commit 2 вместо 0). WSL/ext4 run-AIH1CRxD: 287/287, Windows XML 256 non-skipped + 17 skipped. [ADR-005](adr/0005-durable-log-replication.md), [объяснение](REPLICATION.md). Remote gate M3 закрыт: PR #7 merge 005ed0f, CI PR/main Ubuntu/Windows success.
 
 **Задачи:** QL-010…QL-012; протокольная часть T-03…T-08.
 
@@ -82,17 +82,19 @@
 
 **Результат:** линейризуемая state machine и клиентский SDK поверх работающего протокола.
 
-- [ ] Закрыть O-05…O-08: семантика отсутствующих ключей, revisions, последовательности, ответы и неизвестный исход.
-- [ ] Реализовать PUT, GET через журнал, DELETE, CAS, tombstones и защиту от ABA.
-- [ ] Реализовать dedup по clientId/seq/hash с сохранением результата, включая CAS_MISMATCH.
-- [ ] Реализовать лимиты ключей/значений/сессий и детерминированное поведение при их достижении.
-- [ ] Реализовать клиентскую последовательность с одним in-flight, повтор того же запроса и rediscovery лидера.
-- [ ] Ввести invocation/completion history и независимую KV-модель с коротким linearizability checker.
-- [ ] Проверить последовательные и конкурентные операции, retry после потерянного ответа и recovery дедупликации.
+- [x] Закрыть O-05…O-08: семантика отсутствующих ключей, revisions, последовательности, ответы и неизвестный исход.
+- [x] Реализовать PUT, GET через журнал, DELETE, CAS, tombstones и защиту от ABA.
+- [x] Реализовать dedup по clientId/seq/hash с сохранением результата, включая CAS_MISMATCH.
+- [x] Реализовать лимиты ключей/значений/сессий и детерминированное поведение при их достижении.
+- [x] Реализовать клиентскую последовательность с одним in-flight, повтор того же запроса и rediscovery лидера.
+- [x] Ввести invocation/completion history и независимую KV-модель с коротким linearizability checker.
+- [x] Проверить последовательные и конкурентные операции, retry после потерянного ответа и recovery дедупликации.
 
-**Gate:** end-to-end линейризуемые сценарии и retry tests проходят в тестовом runtime; T-09…T-11 и KV-часть T-03…T-06. Реальный HTTP/gRPC transport и три процесса проверяются в M5.
+**Локальный gate пройден:** end-to-end линейризуемые сценарии и retry tests проходят в тестовом runtime; T-09…T-11 и KV-часть T-03…T-06. Реальный HTTP/gRPC transport и три процесса проверяются в M5.
 
 **Позднее отдельное решение:** ReadIndex. Для первой корректной версии достаточно согласованного log-based GET.
+
+Свидетельство: fresh WSL/ext4 run-KyofCJpe, 335/335; [ADR-006](adr/0006-kv-session-and-client-semantics.md), [учебный разбор](KV_AND_CLIENT.md). CI/merge M4 ожидаются.
 
 ## M5 — Real Cluster
 
@@ -177,8 +179,8 @@
 | QL-007 | M2 | Переходы follower/candidate/leader | Transition и step-down tests | Выполнено, PR #6 и CI PR/main success |
 | QL-008 | M2 | RequestVote и term/vote ordering | Голос не отправляется до завершения требуемого persist | Выполнено, PR #6 и CI PR/main success |
 | QL-009 | M2 | Election safety и split vote | T-01/T-02 и restart tests | Выполнено, PR #6 и CI PR/main success |
-| QL-010 | M3 | AppendEntries consistency и append | Conflict repair сохраняет committed prefix | Локальный gate M3 пройден; CI/merge ожидаются |
-| QL-011 | M3 | nextIndex/matchIndex | Репликация/повторы/запаздывающие ответы корректны | Локальный gate M3 пройден; CI/merge ожидаются |
-| QL-012 | M3 | Current-term commit и Figure 8 | Regression ловит неправильное правило commit | Локальный gate M3 пройден; CI/merge ожидаются |
+| QL-010 | M3 | AppendEntries consistency и append | Conflict repair сохраняет committed prefix | Выполнено, PR #7 и CI PR/main success |
+| QL-011 | M3 | nextIndex/matchIndex | Репликация/повторы/запаздывающие ответы корректны | Выполнено, PR #7 и CI PR/main success |
+| QL-012 | M3 | Current-term commit и Figure 8 | Regression ловит неправильное правило commit | Выполнено, PR #7 и CI PR/main success |
 
 Подробные issue-срезы для M4–M9 формируются перед соответствующим этапом. Дополнительные номера и сроки сейчас не выдумываются.

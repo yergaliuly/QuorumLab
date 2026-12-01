@@ -1,0 +1,82 @@
+package io.github.yergaliuly.quorumlab.simulator;
+
+import io.github.yergaliuly.quorumlab.core.*;
+import io.github.yergaliuly.quorumlab.kv.*;
+import io.github.yergaliuly.quorumlab.client.*;
+import io.github.yergaliuly.quorumlab.checker.HistoryOperation;
+import java.util.*;
+import java.util.function.Consumer;
+
+/** Client-facing deterministic test runtime. Responses require matching committed entry and apply completion. */
+public final class KvSimulation {
+    public record Ticket(long id,long invokedAt,NodeId node,long incarnation,KvCommand command,
+                         Optional<LogPosition> position,Optional<ClientReply.Retry> rejection) { }
+    private static final class Application {
+        final KvStateMachine state;
+        final Map<Long,KvResult> results=new HashMap<>();
+        Application(int sessions) { state=new KvStateMachine(sessions); }
+    }
+    private final RaftSimulation raft;
+    private final int maxSessions;
+    private final Map<NodeId,Application> applications=new HashMap<>();
+    private final Map<Long,Ticket> pending=new HashMap<>();
+    private final List<HistoryOperation> history=new ArrayList<>();
+    private long sequence,historyTime;
+    public KvSimulation(List<NodeId> voters,long seed,RaftSimulation.Timing timing,int maxSessions) {
+        if(maxSessions<1)throw new IllegalArgumentException("Positive session capacity required");
+        this.maxSessions=maxSessions;
+        raft=new RaftSimulation(voters,seed,timing,Map.of(),RaftRpc.MAX_ENTRIES,this::newApplication);
+    }
+    public RaftSimulation raft() { return raft; }
+    public KvImage image(NodeId node) { return applications.get(node).state.image(); }
+    public List<HistoryOperation> history() { return List.copyOf(history); }
+    private Consumer<LogEntry> newApplication(NodeId node) {
+        var app=new Application(maxSessions); applications.put(node,app);
+        return entry->app.state.apply(entry).ifPresent(result->app.results.put(entry.index(),result));
+    }
+    public Ticket submit(NodeId node,KvCommand command) {
+        byte[] bytes=CommandCodec.encode(command); var status=raft.status(node);
+        Optional<LogPosition> position=Optional.empty(); Optional<ClientReply.Retry> rejection=Optional.empty();
+        if(!raft.running(node) || status.role()==RaftNode.Role.FAILED)rejection=Optional.of(retry(ClientReply.Reason.NO_QUORUM,status));
+        else if(status.role()!=RaftNode.Role.LEADER)rejection=Optional.of(retry(ClientReply.Reason.NOT_LEADER,status));
+        else {
+            position=raft.propose(node,bytes);
+            if(position.isEmpty())rejection=Optional.of(retry(ClientReply.Reason.BUSY,status));
+        }
+        var ticket=new Ticket(++sequence,++historyTime,node,raft.incarnation(node),command,position,rejection);
+        pending.put(ticket.id(),ticket); return ticket;
+    }
+    public ClientReply execute(NodeId node,KvCommand command,int steps,boolean loseResponse) { return await(submit(node,command),steps,loseResponse); }
+    public ClientReply await(Ticket ticket,int steps,boolean loseResponse) {
+        if(steps<0)throw new IllegalArgumentException("Negative event budget");
+        if(pending.get(ticket.id())!=ticket)throw new IllegalArgumentException("Unknown or already answered ticket");
+        if(ticket.rejection().isPresent()) { pending.remove(ticket.id()); return ticket.rejection().get(); }
+        ClientReply response=null;
+        for(int delivered=0;delivered<=steps;delivered++) {
+            response=inspect(ticket);
+            if(response!=null || delivered==steps)break;
+            if(!raft.step())break;
+        }
+        if(response==null || loseResponse)response=retry(ClientReply.Reason.OUTCOME_UNKNOWN,raft.status(ticket.node()));
+        pending.remove(ticket.id());
+        if(response instanceof ClientReply.Completed completed)history.add(HistoryOperation.completed(ticket.id(),ticket.invokedAt(),++historyTime,ticket.command(),completed.result()));
+        else history.add(HistoryOperation.pending(ticket.id(),ticket.invokedAt(),ticket.command()));
+        return response;
+    }
+    private ClientReply inspect(Ticket ticket) {
+        var status=raft.status(ticket.node());
+        if(!raft.running(ticket.node()) || raft.incarnation(ticket.node())!=ticket.incarnation() || status.role()==RaftNode.Role.FAILED) {
+            return retry(ClientReply.Reason.OUTCOME_UNKNOWN,status);
+        }
+        var position=ticket.position().orElseThrow();
+        if(status.lastApplied()<position.index())return null;
+        LogEntry entry=raft.applied(ticket.node()).get(Math.toIntExact(position.index()-1));
+        if(entry.term()!=position.term() || !Arrays.equals(entry.command(),CommandCodec.encode(ticket.command()))) {
+            return retry(ClientReply.Reason.OUTCOME_UNKNOWN,status);
+        }
+        return new ClientReply.Completed(Objects.requireNonNull(applications.get(ticket.node()).results.get(position.index()),"applied result"));
+    }
+    private static ClientReply.Retry retry(ClientReply.Reason reason,RaftNode.Status status) {
+        return new ClientReply.Retry(reason,status.leader().map(NodeId::value));
+    }
+}

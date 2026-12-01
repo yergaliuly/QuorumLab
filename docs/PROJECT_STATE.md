@@ -1,16 +1,20 @@
 # Состояние QuorumLab
 
-Обновлено: 15 ноября 2026 года, Asia/Qyzylorda.
+Обновлено: 1 декабря 2026 года, Asia/Qyzylorda.
+
+**Действующее поручение 2026-12-01:** довести v1 до всех gates M0–M9. Пользователь прямо разрешил ассистенту push, PR и merge; прежние запреты push ниже — исторические и заменены этим разрешением. Computer use запрещён, предпочтение одного агента сохраняется. Лицензия MIT выбрана пользователем. Активная цель и текущая работа — [EXECUTION_LEDGER](EXECUTION_LEDGER.md).
+
+PR #7 принят ассистентом через авторизованный GitHub CLI yergaliuly: merge `005ed0fba3fd7bea397aeca3da5841de01cf5c8b`. CI PR 43724749466 и push 43724697374 прошли; main CI 46624778212 completed/success, оба jobs Ubuntu/Windows success. GitHub connector merge вернул 403 (права интеграции); CLI использует действующую учётную запись пользователя. Новая ветка `feat/m4-kv-client` основана на merge M3. Полный проект пока не завершён.
 
 ## Цель и текущий объём
 
 Создать инженерный портфолио-проект: Java KV-store с собственной реализацией Raft, устойчивым хранением и воспроизводимой симуляцией отказов. Главный критерий — корректность, подтверждённая тестами в явно заданной модели отказов.
 
-M0–M2 завершены: PR #6 merged `6e05e41`, CI PR/main Ubuntu/Windows success. По прямому запросу реализован M3/QL-010…QL-012 в одной ветке `feat/m3-log-replication`: AppendEntries, conflict repair, durable commit/apply, NO_OP и safety simulation. Локальный gate M3 пройден; remote gate ожидает пользовательских push/PR/merge и CI. **Ассистент пишет код/тесты, проверяет и объясняет; push выполняет пользователь.** Computer use и префикс codex запрещены, редактор VS Code. KV, реальная сеть, snapshots и ротация WAL ещё не реализованы.
+M0–M3 завершены: PR #7 merged 005ed0f, CI PR/main success. В feat/m4-kv-client реализован и локально проверен M4: KV/dedup/SDK/independent history checker и end-to-end simulation. Windows 302 non-skipped + 19 Linux skips; WSL/ext4 335/335. M4 ожидает своего CI/merge. M5–M9 продолжаются по активной цели полного завершения. Ассистент теперь выполняет push/PR/merge по разрешению от 2026-12-01.
 
 ## Учебный формат
 
-Работа идёт небольшими шагами: цель и понятия → реализация ассистентом → тесты и проверка → объяснение результата на примере → следующий шаг. Ассистент выполняет обычные локальные команды сам. Пользователь отправляет изменения на GitHub через push. Нельзя обходить эту границу прямой записью кода через GitHub API. Чтение файлов, подготовка кода, тестирование и ведение документации выполняются без computer use.
+Работа идёт небольшими шагами: цель и понятия → реализация ассистентом → тесты и проверка → объяснение результата на примере → следующий шаг. Ассистент выполняет обычные локальные команды сам. С 2026-12-01 ассистент отправляет проверенные срезы на GitHub, создаёт PR и выполняет merge после CI по прямому разрешению пользователя. Чтение файлов, подготовка кода, тестирование и ведение документации выполняются без computer use.
 
 Для каждой новой технологии нужно объяснять её общее назначение и конкретную роль в QuorumLab. Код разбирается через данные, переходы состояния и эффекты. Объяснения даются по мере работы и после каждого этапа. Если возникла ошибка, объяснить симптом, причину, исправление и проверку; если ошибки не было, не выдумывать её.
 
@@ -27,6 +31,8 @@ M0–M2 завершены: PR #6 merged `6e05e41`, CI PR/main Ubuntu/Windows su
 **Пройдено в M2:** follower/candidate/leader/failed, term vs OperationId/incarnation, большинство 2/3 и Set голосов, lexicographic log freshness, randomized timeout и seeded RNG, heartbeat election-only, current vs durable state, сериализация persist и отмена старого ответа, stale timers/completions, split vote, partition/heal, лидеры разных terms, виртуальный driver и trace, 100 seeded fault trials, реальный restart с WAL. Материал — [ELECTIONS](ELECTIONS.md), [ADR-004](adr/0004-deterministic-leader-election.md).
 
 **Пройдено в M3:** index/term и четыре стадии admission → durable log → durable commit → apply; prev consistency, conflict repair, matchIndex/nextIndex, stop-and-wait и request correlation, current-term commit/NO_OP/Figure 8, atomic PersistBatch, ordered apply/replay, safety oracle и mutation probe. Материал — [REPLICATION](REPLICATION.md), решение — [ADR-005](adr/0005-durable-log-replication.md).
+
+**Пройдено в M4:** deterministic KV apply, revisions/tombstones/ABA, canonical command/SHA-256, session last-response cache, unknown outcomes и immutable retry, bounded history checking с независимой моделью и jqwik generation/shrinking. Материал — [KV_AND_CLIENT](KV_AND_CLIENT.md), [ADR-006](adr/0006-kv-session-and-client-semantics.md).
 
 ## Что закреплено
 
@@ -45,8 +51,9 @@ M0–M2 завершены: PR #6 merged `6e05e41`, CI PR/main Ubuntu/Windows su
 | M0 Foundation | Завершён 15 ноября: локальные проверки и CI финального PR #3/main прошли, ADR/контракты/стенд/guards готовы |
 | M1 Storage | Завершён: локальные gates + PR #5 merged eabf1b3, CI PR/main Ubuntu/Windows success |
 | M2 Election | Завершён: PR #6 merged 6e05e41; PR CI 43721366893 и main CI 43721479610 — Ubuntu/Windows success |
-| M3 Replication | Локальный gate выполнен: 31 новый case, Linux 287/287, Windows XML 256 non-skipped + 17 skipped. Ожидает push/CI/merge |
-| M4–M9 | Не начаты |
+| M3 Replication | Завершён: PR #7 merged 005ed0f; CI PR 43724749466 / main 46624778212 success |
+| M4 KV/Client | Локальный gate выполнен: 48 новых случаев, 500 jqwik scripts, independent checker и real WAL replay; CI/merge ожидаются |
+| M5–M9 | Впереди в активной цели полного завершения v1 |
 | QL-001 | Выполнено в объёме M0: ADR-001 фиксирует scope/API baseline/failure model, отложенные вопросы привязаны к M1/M4+ |
 | QL-002 | Выполнено: PR #1 merged, реальный CI 42643809327 Ubuntu/Windows success |
 | QL-003 | Начальный объём выполнен: RaftCore, события/эффекты, DTO голосования/HardState, порты; ADR-002 задаёт ordering. Расширение log/apply/snapshot в M1–M6 |
@@ -55,14 +62,14 @@ M0–M2 завершены: PR #6 merged `6e05e41`, CI PR/main Ubuntu/Windows su
 | QL-006 | Выполнено: PR #5 merged eabf1b3, CI PR 43718265515 / main 43718416419 success |
 | QL-007…QL-009 | Выполнены, CI/merge M2 подтверждены; классы расширены и переименованы в RaftNode/RaftSimulation в M3 |
 | QL-010…QL-012 | Реализованы и локально проверены: AppendEntries/durable repair, nextIndex/matchIndex, current-term commit, Figure 8 |
-| Локальный Git | Одна ветка `feat/m3-log-replication` от 6e05e41; main fast-forward до origin/main. Origin `https://github.com/yergaliuly/QuorumLab.git` |
-| GitHub | PR #6 merged 6e05e41dc820956eb3374b84e1d2a30399a08916; CI PR 43721366893 / main 43721479610 completed/success, Ubuntu/Windows jobs success. M3 не отправлялся |
+| Локальный Git | Одна ветка feat/m4-kv-client от 005ed0f; main/origin/main обновлены после M3 |
+| GitHub | PR #7 merged 005ed0fba3fd7bea397aeca3da5841de01cf5c8b; CI PR/main success. M4 подготавливается к push/PR |
 | Автор коммитов | Локально: `yergaliuly <244538599+yergaliuly@users.noreply.github.com>`; глобальный автор других проектов не изменён |
 | HTTPS-доступ к GitHub | Локальный Git Credential Manager содержит yergaliuly; его credential проверен через GitHub API `/user` и `/repos/yergaliuly/QuorumLab`, login совпал и `permissions.push=true` |
 | Java/JDK и Git | Локальная проверка: Temurin OpenJDK 21.0.12.1, javac 21.0.12.1; Git работает, main и origin/main совпали после push |
 | Редактор | VS Code; пользователь подтвердил установку предложенных расширений Java |
 | Gradle/Docker/WSL окружение | Wrapper Gradle 9.9.0; WSL2 Ubuntu/OpenJDK 21; ext4 стенд `/home/amateru/quorumlab-lab`. WAL tests создают данные внутри ext4 source snapshot/build/tmp/test-files, будущие node data — отдельный `data/`. Проверены force/recovery/process halt; физический power loss не проверен |
-| Код, сборка и тесты продукта | Core/storage/simulator production Java; integration test-only. Linux 287 случаев без skips/errors; Windows 273 registered, 17 Linux skipped, 256 non-skipped. Core guards проходят, новых внешних библиотек нет |
+| Код, сборка и тесты продукта | Core/storage/KV/client/checker/simulator production Java; integration test-only. Linux 335/335, Windows 302 non-skipped + 19 skipped. jqwik 1.9.3 test-only; core guards проходят |
 
 ## Текущий учебный шаг
 
@@ -116,9 +123,7 @@ Linux-свидетельство `/home/amateru/quorumlab-lab/runs/run-3rvmZSXH/
 
 ## Следующие шаги
 
-1. Пользователь отправляет `feat/m3-log-replication`, создаёт один PR и делает merge после CI. Ассистент затем проверяет CI PR/main; remote gate M3 до этого открыт.
-2. После M3 — M4 KV/client. Сначала уточнить O-05…O-08 (missing keys, revisions/CAS, sequence/dedup, unknown outcome), затем реализовать детерминированную state machine и проверки. Новый этап не начинать молча. Propose/ProposalQueued M3 — внутренний вход/admission, не клиентский успех.
-3. Storage checks выполнять через scripts/test-wsl.sh на ext4; test files остаются в module build/tmp/test-files. Не приравнивать model/process crash к hardware power loss.
+Активная цель — полная v1, без остановки на M4. Ассистент выполняет commit/push/PR M4, ждёт CI exact head, делает merge и проверяет main. Затем M5: versioned gRPC/Protobuf peers, HTTP client/server, serialized runtime, identity/bounded queues/status/metrics, три JVM и Docker Compose. Дальнейшие gates M6–M9 в [EXECUTION_LEDGER](EXECUTION_LEDGER.md); отмечать только фактические проверки.
 
 ## Договорённости по объёму
 
@@ -185,3 +190,13 @@ Windows clean test build SUCCESS: XML 273 registered / 256 non-skipped / 17 skip
 Финальная сверка: 104 файла Linux manifest целы, 69 исполняемых/config files совпали с Windows checkout, 131 локальная Markdown-ссылка разрешается; исходные TECHNICAL_SPECIFICATION и PROJECT_CONTEXT.original не менялись. Работа выполнена одним агентом, без computer use.
 
 Границы: 3 in-process cores с тремя настоящими WAL проверены, но не 3 отдельных node processes. Consumer пока собирает committed entries, не исполняет KV. Snapshots, client success/dedup/linearizability и hardware power loss остаются будущими gates. Существующее предупреждение Gradle о delegated task syntax для Gradle 10 не связано с M3.
+
+### M4 local gate, 1 декабря 2026
+
+Введены quorum-kv (Bytes/commands/codec/state machine/image), quorum-client (session/retry/transport port), quorum-checker (independent bounded history search), KvSimulation и real-WAL KV recovery tests. Дисковый формат WAL и pure RaftCore не менялись. [План](superpowers/plans/2026-12-01-m4-kv-client.md), [дизайн](superpowers/specs/2026-12-01-kv-client-design.md).
+
+Новые cases: KV 18 (включая одну jqwik property с 500 trials), client 8, checker 9, simulation 11 (один case включает 30 failover histories), integration 2. Всего новых 48, Linux 335/335. Windows clean test build --no-build-cache: 42 tasks executed, XML 321 registered / 302 non-skipped / 19 skipped. Fresh WSL run-KyofCJpe: 42 tasks (31 executed, 11 up-to-date), без cache, 25 suites, failures/errors/skipped=0; storage/integration temp files на ext4.
+
+RED на отсутствии новых API → GREEN. Отрицательный image-validation test выявил допустимость невозможного cached success с revision=0/read value; проверка Session усилена, тест прошёл. Намеренный dedup mutation probe дал две ошибки: repeated PUT revision=3 вместо 1 и repeated CAS OK вместо прежнего CAS_MISMATCH. Исходный guard восстановлен до финальных сборок. После сборки менялась только документация; manifest и source links сверяются перед commit.
+
+Лицензия MIT выбрана пользователем и добавлена. Новое разрешение push/PR/merge записано в AGENTS.md. CI M4 и real HTTP/gRPC/process tests ещё впереди; внутренний checker не заменяет Porcupine и не доказывает все возможные histories. Goal остаётся active до остальных gates.

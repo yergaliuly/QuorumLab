@@ -4,7 +4,7 @@
 
 Главный результат — проверяемая корректность в заданной модели сбоев. Проект не предназначен для критичных данных или публичного production-развёртывания.
 
-**Статус на 15 ноября 2026:** M0–M2 завершены, PR #6 и main CI прошли Ubuntu/Windows. Реализован M3: AppendEntries, исправление конфликтов лога, durable quorum commit/ordered apply и safety simulation. Локально Windows XML 256 non-skipped, WSL/ext4 287 случаев без ошибок. CI/merge M3 ожидают пользовательского push в [репозиторий](https://github.com/yergaliuly/QuorumLab). KV, реальная сеть, snapshots и ротация WAL ещё не реализованы.
+**Статус на 1 декабря 2026:** M0–M3 приняты с успешным CI. M4 реализован и локально проверен: KV/CAS/revisions/tombstones, дедупликация, SDK retries и независимый history checker. Linux 335/335 тестов; Windows 302 non-skipped и 19 Linux skips. Активно завершаются M5–M9: настоящая сеть/кластер, snapshots, полный chaos lab, validation и dashboard. M4 ожидает CI/merge.
 
 ## Сборка
 
@@ -31,6 +31,8 @@
 | [Выборы лидера](docs/ELECTIONS.md) | Роли/term, majority, persistence barrier, seeded simulator и restart с WAL |
 | [Репликация и commit](docs/REPLICATION.md) | AppendEntries, progress, NO_OP/current-term rule, durable apply и примеры |
 | [ADR-005](docs/adr/0005-durable-log-replication.md) | Сериализация log persistence, корреляция RPC, границы apply/admission |
+| [KV и клиент](docs/KV_AND_CLIENT.md) | Значение команд, revisions/ABA, dedup/retry и проверка историй |
+| [ADR-006](docs/adr/0006-kv-session-and-client-semantics.md) | Контракты KV/session/unknown outcome и bounded checker |
 | [ADR-001](docs/adr/0001-scope-consistency-and-failure-model.md) | Границы v1, согласованность, модель отказов и отложенные решения |
 | [ADR-002](docs/adr/0002-core-events-and-virtual-time.md) | Решения об идентификаторах, persist completion и порядке событий |
 | [ADR-003](docs/adr/0003-wal-checkpoint-and-recovery.md) | Протокол сохранения WAL, recovery policy, границы гарантий |
@@ -48,3 +50,5 @@
 Последовательность: фундамент → storage → выборы → репликация → KV и клиент → реальный кластер → snapshots → расширенная симуляция → глубокая проверка → dashboard и демонстрация. Минимальный симулятор развивается с первых этапов.
 
 Команды запуска кластера появятся после реализации соответствующих этапов. Планируемые возможности не являются уже работающими гарантиями.
+
+Лицензия кода проекта — [MIT](LICENSE). Зависимости сохраняют собственные лицензии.
