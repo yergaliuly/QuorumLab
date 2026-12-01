@@ -1,0 +1,75 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :quorum-core:compileJava UP-TO-DATE
+> Task :quorum-kv:compileJava UP-TO-DATE
+> Task :quorum-checker:compileJava UP-TO-DATE
+> Task :quorum-checker:processResources NO-SOURCE
+> Task :quorum-checker:classes UP-TO-DATE
+> Task :quorum-checker:jar UP-TO-DATE
+> Task :quorum-client:compileJava UP-TO-DATE
+> Task :quorum-client:processResources NO-SOURCE
+> Task :quorum-client:classes UP-TO-DATE
+> Task :quorum-client:jar UP-TO-DATE
+> Task :quorum-core:processResources NO-SOURCE
+> Task :quorum-core:classes UP-TO-DATE
+> Task :quorum-core:jar UP-TO-DATE
+> Task :quorum-integration:compileJava NO-SOURCE
+> Task :quorum-integration:processResources NO-SOURCE
+> Task :quorum-integration:classes UP-TO-DATE
+> Task :quorum-integration:jar UP-TO-DATE
+> Task :quorum-integration:compileTestFixturesJava UP-TO-DATE
+> Task :quorum-integration:processTestFixturesResources NO-SOURCE
+> Task :quorum-integration:testFixturesClasses UP-TO-DATE
+> Task :quorum-integration:testFixturesJar UP-TO-DATE
+> Task :quorum-kv:processResources NO-SOURCE
+> Task :quorum-kv:classes UP-TO-DATE
+> Task :quorum-kv:jar UP-TO-DATE
+> Task :quorum-storage:compileJava UP-TO-DATE
+> Task :quorum-simulator:compileJava UP-TO-DATE
+> Task :quorum-lab:compileJava UP-TO-DATE
+> Task :quorum-lab:processResources NO-SOURCE
+> Task :quorum-lab:classes UP-TO-DATE
+> Task :quorum-lab:compileTestJava UP-TO-DATE
+> Task :quorum-lab:processTestResources NO-SOURCE
+> Task :quorum-lab:testClasses UP-TO-DATE
+> Task :quorum-simulator:processResources NO-SOURCE
+> Task :quorum-simulator:classes UP-TO-DATE
+> Task :quorum-simulator:jar UP-TO-DATE
+> Task :quorum-storage:processResources NO-SOURCE
+> Task :quorum-storage:classes UP-TO-DATE
+> Task :quorum-storage:jar UP-TO-DATE
+
+> Task :quorum-lab:dockerTest
+
+DockerLabBackendTest > fullDemoThroughHttpPreservesDataAndChecksActualHistory() FAILED
+    org.opentest4j.AssertionFailedError: A new operation must invalidate the previous history verdict ==> expected: <NOT_RUN> but was: <Ok>
+        at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+        at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+        at app//org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+        at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+        at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
+        at app//io.github.yergaliuly.quorumlab.lab.DockerLabBackendTest.fullDemoThroughHttpPreservesDataAndChecksActualHistory(DockerLabBackendTest.java:44)
+
+
+1 test completed, 1 failed
+> Task :quorum-lab:dockerTest FAILED
+
+[Incubating] Problems report is available at: file:///home/amateru/quorumlab-lab/runs/run-u5UVp9kv/source/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':quorum-lab:dockerTest'.
+> There were failing tests. See the report at: file:///home/amateru/quorumlab-lab/runs/run-u5UVp9kv/source/quorum-lab/build/reports/tests/dockerTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+
+For more on this, please refer to https://docs.gradle.org/9.9.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+BUILD FAILED in 28s
+18 actionable tasks: 1 executed, 17 up-to-date

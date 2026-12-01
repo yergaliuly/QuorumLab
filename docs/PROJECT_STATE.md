@@ -4,13 +4,17 @@
 
 **Действующее поручение 2026-12-01:** довести v1 до всех gates M0–M9. Пользователь прямо разрешил ассистенту push, PR и merge; прежние запреты push ниже — исторические и заменены этим разрешением. Computer use запрещён, предпочтение одного агента сохраняется. Лицензия MIT выбрана пользователем. Активная цель и текущая работа — [EXECUTION_LEDGER](EXECUTION_LEDGER.md).
 
-M6 PR #10 принят ассистентом через GitHub CLI yergaliuly: merge `e1c46292c1cc2df75341913b84aa19933be5a4a9`; PR CI 46649692131 / push 46649681673 / main 46650404395 success Ubuntu/Windows, Docker gate в Ubuntu success. GitHub connector write возвращал 403; используется CLI. M7 PR11 merged2aa11b6: PR46658533944/push46658520634/main46659099019 success Ubuntu/Windows/Docker. Extra GitHub nightly46659268921 также10000/10000PASS. M8 PR12 merged e5b042e738b37c195d84243f3ebb517f32020819; push46689009679/PR46689426062/main46690751485 success. Релиз v0.8.0 опубликован с проверенным SHA256 архивом. Текущая ветка feat/m9-showcase. Полный проект пока не завершён.
+M0–M9 реализованы; локальная и ручная приёмка завершены. Финальный срез — [PR #13](https://github.com/yergaliuly/QuorumLab/pull/13); итоговая публикация, SHA коммита, CI и архивы подтверждаются в [релизе 1.0.0](https://github.com/yergaliuly/QuorumLab/releases/tag/v1.0.0). До успешного merge/main CI и публикации цель остаётся активной.
+
+Актуальные проверки: Windows444passed/42Linuxskips, fresh Linux528/528, Docker6/6, внешний checker2/2, UI18/18,15шагов демо. Все18сценариев и38требований сопоставлены с выполненными проверками. GitHub nightly46710111032 реально завершил10000/10000seeds; rows и SHA пересчитаны независимо. [Сводка M9](evidence/m9/README.md).
+
+Последнее исправление касается только демонстрационного сервиса: после нового GET/PUT старый вердикт проверки истории сбрасывается по SHA256 её точных байтов. Docker regression сначала воспроизвёл дефект, затем прошёл; свежийrun-WNayjCSr:528/528 и showcase1/1. [Результаты](evidence/m9/final-fix-gates.json). Основное Raft/KV/storage/simulator ядро с момента успешного nightly не менялось.
 
 ## Цель и текущий объём
 
 Создать инженерный портфолио-проект: Java KV-store с собственной реализацией Raft, устойчивым хранением и воспроизводимой симуляцией отказов. Главный критерий — корректность, подтверждённая тестами в явно заданной модели отказов.
 
-M0–M7 завершены, включая PR/main CI и actual10000 seeds локально/GitHub. M8 реализован и локально проверен: Windows436 passed/42 Linux skips, fresh ext4run-g2APVOFI520/520, Docker5/5, external2/2 (100 cross-check histories), Go22/22, Linux core coverage99.36%line/85.98%branch. Все72 workload combinations и22958 operations повторно проверены последним Porcupine; raw CSV/metrics/hash пересчитаны независимо. Target47.2writes/s,p95=2476ms, repeat46.0/2460ms; ориентиры не достигнуты, JFR profile опубликован с ограничениями. [Evidence](evidence/m8/README.md), [benchmark results](BENCHMARKS.md), [ADR-010](adr/0010-independent-validation-and-measurements.md). Remote M8 push/PR/main CI success, PR12 merged; [релиз v0.8.0](https://github.com/yergaliuly/QuorumLab/releases/tag/v0.8.0). M9 начат: [дизайн](superpowers/specs/2026-12-01-showcase-design.md), [план](superpowers/plans/2026-12-01-m9-showcase.md). Все60 payload files M7fixtures совпали после rerun; текущий fingerprint10bab371, только manifests обновлены. Полный проект ещё не завершён.
+Объём v1 сохранён: три постоянных voting nodes, Raft, собственный WAL, snapshots, HTTP/gRPC, симулятор, независимая проверка и локальная демонстрация. M8 benchmarks опубликованы в v0.8.0:72комбинации/22958операций PorcupineOk;47,2writes/s иp95=2476ms при32клиентах/1KiB. Скоростные ориентиры не достигнуты, физическое отключение питания не проверялось. [Измерения](BENCHMARKS.md).
 
 ## Учебный формат
 
@@ -40,9 +44,11 @@ M0–M7 завершены, включая PR/main CI и actual10000 seeds ло�
 
 ## Что закреплено
 
-**M9 в работе:** ветка `feat/m9-showcase`; React19.3.1/TypeScript7.0.2/Vite8.4.0/Vitest5.1.2, Node24.22.1. Java `quorum-lab` использует M8 fixture, loopback HTTP controller и exact replay. Финальные local gatesrun4f: Windows444passed/42Linuxskips, fresh ext4528/528, Docker6/6, external2/2, core463/466lines и564/656branches; standalone demo15/15 с актуальной Go-моделью,8calls/2unknown,10MATCH/PASS. ПоследующийrunP1 с IPv4 launchfix:528/528 и отдельное Windows-host-driven demo15/15. Исходные логи — [evidence](evidence/m9/README.md).
+**M9: реализация и приёмка завершены.** React/TypeScript dashboard, Java lab service, воспроизводимый15-шаговый эксперимент, exact replay, видео и документация готовы. README сокращён до назначения, запуска, действий, результатов и ограничений.
 
-**Ручная приёмка и UX:** после исправления Windows→WSL connection refused пользователь подтвердил работу; его `user-review-002` demo PASS с GET200/PorcupineOk/MATCHPASS. Пользователь отклонил перегруженный UI, выбрал тёмный технический стиль, затем подтвердил внешний вид и попросил сократить текст. Выполнены frontend-design/brainstorming/writing-plans в рамках существующего M9: наглядные три сервера, понятный сценарий, скрываемая диагностика, русские объяснения и сокращённый первый экран.18UI tests/typecheck/build PASS; HTML/JS/CSS/API8787 доступны из Windows, delivered assets SHA совпали. Визуальное направление подтверждено человеком, последняя правка текста доставлена; keyboard/narrow-window human feedback отсутствует. [Отчёт](evidence/m9/human-review.md), [дизайн](superpowers/specs/2026-12-01-showcase-usability-design.md). Computer use не использовался. Следующее: финальная сверка документов/diff, PR CI, merge/main CI и релиз после закрытия human gate. M9 ещё не отправлен; полный проект не завершён.
+**Ручная приёмка и UX:** после исправления Windows→WSL пользователь завершил demo с GET200/PorcupineOk/MATCHPASS. Он выбрал тёмный технический интерфейс, попросил меньше текста и затем подтвердил: «Да, всё понятно и вкладки работают». Приёмка выполнена владельцем проекта при первом знакомстве с реализацией, с помощью при запуске; это не внешний аудит. Keyboard проверен автоматическими тестами; отдельной ручной narrow-window проверки нет. [Отчёт](evidence/m9/human-review.md). Computer use не использовался.
+
+**Учебный разбор последнего исправления:** проверка относится к конкретной истории запросов. Например, проверили8операций → Ok; выполнили ещё GET → новая история из9операций, статус «История не проверена»; запустили CHECK → Porcupine проверяет9операций и возвращает новый результат. SHA256 связывает отчёт с содержимым истории, а не доказывает корректность сам по себе.
 
 **Учебный разбор UX:** progressive disclosure — основной экран отвечает «что происходит», подробности открываются по запросу; React условно показывает стадии по реальному состоянию, TypeScript задаёт формы данных, Vitest/jsdom проверяет действия и результат без браузера. Исправлена реальная ошибка объяснения ручного recovery: текст мог показывать200 при фактическомGET100; теперь значение извлекается из ответа, regression RED→GREEN. Полный успех требует всех15шагов,200,Ok иMATCH/PASS, одного DONE недостаточно.
 
@@ -70,7 +76,7 @@ M0–M7 завершены, включая PR/main CI и actual10000 seeds ло�
 | M5 Real Cluster | Завершён: PR #9 merged 4fa9570, PR/push/main CI success; Windows318+24, ext4356/356, Docker1/1, Compose smoke |
 | M6 Snapshot | Завершён: PR10 merged e1c4629, PR/push/main CI success; Windows348+41, ext4431/431, Docker1/1 |
 | M7 Chaos Lab | Завершён: PR11 merged2aa11b6, PR/push/main CI success; Windows416+41, Linux499/499, actual10000/10000 локально и GitHub nightly |
-| M8–M9 | M8 принят: PR12/main CI success, v0.8.0 evidence published. M9 dashboard/demo реализованы, финальная проверка и human acceptance выполняются |
+| M8–M9 | M8 опубликован в v0.8.0; M9 локально и вручную принят, PR13 и релиз1.0.0 содержат окончательные remote результаты |
 | QL-001 | Выполнено в объёме M0: ADR-001 фиксирует scope/API baseline/failure model, отложенные вопросы привязаны к M1/M4+ |
 | QL-002 | Выполнено: PR #1 merged, реальный CI 42643809327 Ubuntu/Windows success |
 | QL-003 | Начальный объём выполнен: RaftCore, события/эффекты, DTO голосования/HardState, порты; ADR-002 задаёт ordering. Расширение log/apply/snapshot в M1–M6 |
@@ -79,8 +85,8 @@ M0–M7 завершены, включая PR/main CI и actual10000 seeds ло�
 | QL-006 | Выполнено: PR #5 merged eabf1b3, CI PR 43718265515 / main 43718416419 success |
 | QL-007…QL-009 | Выполнены, CI/merge M2 подтверждены; классы расширены и переименованы в RaftNode/RaftSimulation в M3 |
 | QL-010…QL-012 | Реализованы и локально проверены: AppendEntries/durable repair, nextIndex/matchIndex, current-term commit, Figure 8 |
-| Локальный Git | Один связный срез feat/m9-showcase отe5b042e; push/PR/merge разрешены пользователем, ещё не выполнены для M9 |
-| GitHub | PR12 mergede5b042e, PR/main CI success; M7 additional nightly46659268921 success |
+| Локальный Git | Один связный срез feat/m9-showcase отe5b042e; пользователь повторно подтвердил самостоятельные push/PR/merge/release ассистента |
+| GitHub | PR13; candidate push46710041603/PR46710113352 success; current-production nightly46710111032 success10000/10000. Итоговые SHA и CI — в релизе1.0.0 |
 | Автор коммитов | Локально: `yergaliuly <244538599+yergaliuly@users.noreply.github.com>`; глобальный автор других проектов не изменён |
 | HTTPS-доступ к GitHub | Локальный Git Credential Manager содержит yergaliuly; его credential проверен через GitHub API `/user` и `/repos/yergaliuly/QuorumLab`, login совпал и `permissions.push=true` |
 | Java/JDK и Git | Локальная проверка: Temurin OpenJDK 21.0.12.1, javac 21.0.12.1; Git работает, main и origin/main совпали после push |

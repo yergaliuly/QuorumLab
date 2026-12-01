@@ -175,6 +175,13 @@ public final class DockerLabBackend implements LabBackend {
     private synchronized void refreshHistory() throws Exception {
         byte[] bytes=ExternalHistoryCodec.encode(history.snapshot());Files.write(output.resolve("history.json"),bytes);
         view.set("history",JSON.readTree(bytes).path("operations"));
+        String historyHash=BuildFingerprint.sha256(bytes);
+        // A verdict belongs to the exact checked bytes, never to subsequent manual operations.
+        if(!view.path("checker").isEmpty() && !historyHash.equals(view.path("checker").path("historySha256").asText())) {
+            var stale=JSON.createObjectNode().put("verdict","NOT_RUN").put("historySha256",historyHash)
+                    .put("reason","History changed after the last independent check");
+            view.set("checker",stale);save("checker.json",stale);
+        }
     }
     private void step(Consumer<Step> report,String id,String title,boolean passed,String detail) throws Exception {
         sample();var step=new Step(id,title,passed,detail);

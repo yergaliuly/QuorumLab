@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "run": 46710111032,
+  "summary": {
+    "build": "10bab3710b862d0187d26e1d46d0c88ff74cc167d3dd0e6c33b5ba7f241fb10e",
+    "commit": "0af1aa26e17aef675393f0629cef07c2b619bb54",
+    "dependencies": {
+      "jackson-annotations": "2.21",
+      "jackson-core": "2.21.9",
+      "jackson-databind": "2.21.9"
+    },
+    "elapsedMillis": 443873,
+    "error": "",
+    "executed": 10000,
+    "generator": "chaos-v1",
+    "jvm": "21.0.13.1+2-LTS / Eclipse Adoptium",
+    "outcome": "PASS",
+    "passed": 10000,
+    "requested": 10000,
+    "rowsSha256": "8d99f58c9681c89d20064155278d36921991e3031141960f38ee62b7dc85e0cb",
+    "schema": 1,
+    "startSeed": 0
+  },
+  "independentRecount": {
+    "rows": 10000,
+    "uniqueSeeds": 10000,
+    "allPassed": true,
+    "rowsSha256Matches": true,
+    "families": {
+      "partition-heal": 1000,
+      "duplicate-reorder": 1000,
+      "directed-partition": 1000,
+      "pause-resume": 1000,
+      "crash-buffered": 1000,
+      "crash-forced": 1000,
+      "lost-response-retry": 1000,
+      "concurrent-cas": 1000,
+      "interrupted-snapshot": 1000,
+      "all-node-restart": 1000
+    }
+  },
+  "scope": "Current simulation/core/KV/storage/client/checker fingerprint. Later showcase-only fixes do not enter this fingerprint; final CI verifies those separately."
+}

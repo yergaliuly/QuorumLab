@@ -55,7 +55,7 @@
 - [x] Сохранять term/vote до зависимых сообщений; сериализовать persist, отменять устаревшие replies/campaign, проверять IDs и distinct votes.
 - [x] Реализовать step-down при большем term, same-term leader contact и recovery после crash; реальные FileWal integration tests.
 - [x] Проверить split vote, повторные выборы, 2/3 vs 1/3, isolate/heal, election safety и 100 seeded fault trials на виртуальном runtime.
-- [ ] Подтвердить CI PR/main после пользовательского push/merge M2.
+- [x] Подтвердить CI PR/main M2: PR6 merged, PR43721366893/main43721479610 success; запись приёмки уже содержала этот результат.
 
 **Gate:** election/step-down/split-vote/restart tests проходят; не бывает двух легитимно избранных лидеров одного term. Живость проверяется после стабилизации связи.
 

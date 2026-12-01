@@ -1,10 +1,17 @@
 # M9: dashboard и воспроизводимое demo
 
-Релизный кандидат1.0.0 прошёл Windows/Linux, Docker, внешний checker и полный эксперимент. Ручная приёмка завершена: пользователь подтвердил понятность интерфейса и работу вкладок. Исправленный дефект Windows→WSL и помощь при запуске записаны в [ручном отчёте](human-review.md). Remote CI и публикация релиза ещё выполняются.
+Релизный кандидат1.0.0 прошёл Windows/Linux, Docker, внешний checker и полный эксперимент. Ручная приёмка завершена: пользователь подтвердил понятность интерфейса и работу вкладок. Исправленный дефект Windows→WSL и помощь при запуске записаны в [ручном отчёте](human-review.md). Candidate CI и текущая production nightly прошли. Финальные SHA, merge/main CI и скачиваемые raw artifacts — в [релизе1.0.0](https://github.com/yergaliuly/QuorumLab/releases/tag/v1.0.0); история интеграции — [PR13](https://github.com/yergaliuly/QuorumLab/pull/13).
 
 ## Релизный кандидат 1.0.0
 
 [Фактические результаты run-QcQGGGuE](release-candidate-gates.json): Windows444passed/42Linuxskips, Linux528/528, Docker6/6, external2/2, UI18/18, full HTTP demo15/15. [Все T01–T18 повторно сопоставлены с XML](release-acceptance.json). Версия дистрибутивов1.0.0;220 code/build/script files совпали со свежим снимком. Изменения документации после snapshot учитываются отдельно.
+
+## Последнее исправление и удалённые проверки
+
+- [Final fix gates](final-fix-gates.json): новый GET после проверки больше не оставляет устаревший Ok. Docker regression RED→GREEN, свежий Linux528/528, showcase1/1, Windows lab8/8. Исходные логи находятся в gates/m9-stale-checker-*.log; полный frozen source/XML/raw reports входят в релизный архив.
+- [Candidate GitHub CI](github-candidate-ci.json): push46710041603 и PR46710113352 success; фактические XML Linux528, Docker6, external2, Windows444+42skips. Обновлённый head проходит полный CI в том же PR; его результат хранится вместе с release artifacts.
+- [Nightly](github-nightly.json):10000/10000PASS, seeds0..9999, десять семейств по1000;443873ms. Rows SHA проверен отдельно. Изменение lab service не меняет проверенный production fingerprint.
+- [Requirements audit](requirements-audit.json):15FR,10NFR,10safety и3liveness требования связаны с выполненными тестами. Это прослеживаемость свидетельств, а не формальное доказательство.
 
 ## Исторические локальные gates до human launch fix
 
@@ -12,7 +19,7 @@
 
 Fresh ext4run-4fKUtwNJ **528/528**, Docker **6/6**, external **2/2**, UI **10/10**, core line463/466 иbranch564/656; все завершены успешно. Windows **444passed/42Linuxskips**. Standalone script собрал UI/Java/currentGo model v2 и прошёл **15/15steps**, history8calls/2unknown, PorcupineOk,10exactreplays.286 source/build/script/CI/frontend files совпали с Windows checkout до последующего IPv4 launcher fix. Документация/evidence добавляются после выполнения.
 
-Final data-driven video:17frames,1600×900,H.264/yuv420p,144s, SHA256 `d6ac911e8f59974ff31ee51bb313f2fef433428ad9abb348bc353e8c8f1f3aa5`; все кадры просмотрены. Это честно обозначенная визуализация actualrun, не screen recording. Публикация release/video link ожидает интеграции.
+Final data-driven video:17frames,1600×900,H.264/yuv420p,144s, SHA256 `d6ac911e8f59974ff31ee51bb313f2fef433428ad9abb348bc353e8c8f1f3aa5`; все кадры просмотрены. Это честно обозначенная визуализация actualrun, не screen recording. Тот же файл доступен в репозитории и в релизе1.0.0.
 
 ## Проверенные промежуточные результаты
 
