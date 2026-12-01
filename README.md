@@ -4,7 +4,7 @@
 
 Главный результат — проверяемая корректность в заданной модели сбоев. Проект не предназначен для критичных данных или публичного production-развёртывания.
 
-**Статус на 1 декабря 2026:** M0–M6 приняты с успешным CI, последний PR #10. Durable snapshots/compaction, chunked InstallSnapshot и восстановление KV/session state проверены: Linux 431/431, Docker 1/1; Windows 348 non-skipped + 41 Linux skips. В работе M7 — полный chaos lab; validation/benchmarks и dashboard следуют в M8–M9.
+**Статус на 1 декабря 2026:** M0–M7 приняты с успешным CI, последний PR #11; Chaos Lab выполнил10000 seeds локально и в GitHub Actions с одинаковыми raw rows. M8 реализован и локально проверен: Linux520/520, Docker5/5, Go22/22, external cross-check100 histories, core coverage99,36%line/85,98%branch;72 workload combinations/22958operations повторно прошли Porcupine. M8 PR/main CI ещё впереди, dashboard следует в M9. [Свидетельства](docs/evidence/m8/README.md).
 
 ## Сборка
 
@@ -40,6 +40,9 @@
 | [ADR-008](docs/adr/0008-snapshot-generations-and-installation.md) | Atomic publication, install barrier, wire v2 и recovery policy |
 | [Chaos Lab](docs/CHAOS_LAB.md) | Virtual disk/network, pause, полные traces, replay, CLI и seed campaigns |
 | [ADR-009](docs/adr/0009-deterministic-chaos-and-replay.md) | Разделение фаз, канонические артефакты, fingerprint и честный учёт gates |
+| [Независимая проверка и реальные faults](docs/VALIDATION.md) | Porcupine, unknown outcomes, Toxiproxy, ENOSPC и coverage |
+| [Benchmark methodology/results](docs/BENCHMARKS.md) |72 сценария, raw data, повтор, JFR и недостигнутые ориентиры |
+| [ADR-010](docs/adr/0010-independent-validation-and-measurements.md) | Модель checker, search constraints, измерения и происхождение результатов |
 | [ADR-001](docs/adr/0001-scope-consistency-and-failure-model.md) | Границы v1, согласованность, модель отказов и отложенные решения |
 | [ADR-002](docs/adr/0002-core-events-and-virtual-time.md) | Решения об идентификаторах, persist completion и порядке событий |
 | [ADR-003](docs/adr/0003-wal-checkpoint-and-recovery.md) | Протокол сохранения WAL, recovery policy, границы гарантий |
@@ -56,6 +59,6 @@
 
 Последовательность: фундамент → storage → выборы → репликация → KV и клиент → реальный кластер → snapshots → расширенная симуляция → глубокая проверка → dashboard и демонстрация. Минимальный симулятор развивается с первых этапов.
 
-Реальный кластер со snapshots запускается по [RUNNING](docs/RUNNING.md). Полный chaos lab и dashboard остаются следующими этапами.
+Реальный кластер со snapshots запускается по [RUNNING](docs/RUNNING.md), Chaos Lab — по [руководству](docs/CHAOS_LAB.md). Результаты deep validation доступны по ссылкам выше; dashboard и демонстрация остаются в M9. На локальном target32clients/1KiB достигнуты47,2writes/s и p95=2476ms; ориентиры100writes/s и200ms не достигнуты, гарантии записи ради них не ослаблялись.
 
 Лицензия кода проекта — [MIT](LICENSE). Зависимости сохраняют собственные лицензии.

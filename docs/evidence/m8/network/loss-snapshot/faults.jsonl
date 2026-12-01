@@ -1,0 +1,13 @@
+{"details":{"proxyImage":"ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa","smallTmpfs":false},"nanoTime":434731753309,"kind":"started"}
+{"details":{"to":1,"from":0,"attributes":{"jitter":0,"latency":120}},"nanoTime":434836249837,"kind":"latency"}
+{"details":{},"nanoTime":434999438181,"kind":"heal"}
+{"details":{"to":1,"from":0,"attributes":{"loss_rate":1.0,"correlation":0}},"nanoTime":435000843240,"kind":"packet_loss"}
+{"details":{},"nanoTime":435771853176,"kind":"heal"}
+{"details":{"node":1},"nanoTime":436020717585,"kind":"kill"}
+{"details":{"node":1},"nanoTime":437516466500,"kind":"restart"}
+{"details":{"node":0},"nanoTime":439478482330,"kind":"kill"}
+{"details":{"node":1},"nanoTime":439749093581,"kind":"kill"}
+{"details":{"node":2},"nanoTime":440035957740,"kind":"kill"}
+{"details":{"node":0},"nanoTime":440187819779,"kind":"restart"}
+{"details":{"node":1},"nanoTime":440349379064,"kind":"restart"}
+{"details":{"node":2},"nanoTime":440515300820,"kind":"restart"}

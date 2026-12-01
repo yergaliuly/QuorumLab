@@ -1,0 +1,53 @@
+{
+  "snapshot": "/home/amateru/quorumlab-lab/runs/run-Cyvo6FLJ",
+  "totals": {
+    "test": {
+      "tests": 506,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 53
+    },
+    "dockerTest": {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 3
+    },
+    "externalTest": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 1
+    }
+  },
+  "histories": [
+    {
+      "name": "enospc",
+      "operations": 4,
+      "verdict": "Ok",
+      "historySha256": "de9d58ffc7f56c1fcef65ed255a0b6b29b59622de44c6379fc24e8a68c8de9f4"
+    },
+    {
+      "name": "loss-snapshot",
+      "operations": 21,
+      "verdict": "Ok",
+      "historySha256": "a5d59416ff961513a2d488407deac6a56edf6043b1c3ae616d865bc0b837f71e"
+    },
+    {
+      "name": "lost-cas-response",
+      "operations": 4,
+      "verdict": "Ok",
+      "historySha256": "f86a558e870b5f28ea1ff688a930862e9f5e19e6e0204299843fe018b15e042a"
+    },
+    {
+      "name": "partition",
+      "operations": 11,
+      "verdict": "Ok",
+      "historySha256": "c8c8ef538e02cd199dfe6cbb7f85a9a21b7bc3512abcc539de79acfd4b94ad06"
+    }
+  ],
+  "scope": "Task2 before runtime metrics; product base M7 plus external-history codec and test fixtures"
+}

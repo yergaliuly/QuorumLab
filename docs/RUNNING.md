@@ -77,7 +77,10 @@ Docker gate запускается явно в Linux после image build:
 
 ```bash
 docker build -t quorumlab:local -f deploy/Dockerfile quorum-node/build/install/quorum-node
-./gradlew :quorum-integration:dockerTest --no-daemon --no-build-cache
+bash scripts/setup-validation-go.sh
+bash scripts/test-porcupine.sh
+./gradlew :quorum-integration:dockerTest --no-daemon --no-build-cache \
+  "-PexternalChecker=$PWD/validation/porcupine/build/quorumlab-porcupine"
 ```
 
-Отсутствующий Docker — ошибка этого gate. Обычный test исключает tag docker; CI Ubuntu обязательно выполняет dockerTest отдельным шагом. Тест создаёт временную отдельную сеть/volumes, публикует API на случайных localhost портах и удаляет только собственные контейнеры. Физическое отключение питания этими тестами не моделируется.
+Отсутствующий Docker или executable checker — ошибка этого gate. Обычный test исключает tags docker/external; CI Ubuntu обязательно выполняет оба gate отдельными шагами. Тесты создают временные отдельные сети/volumes, публикуют API/control на случайных localhost портах и удаляют только собственные контейнеры. M8 Toxiproxy управляет шестью направленными peer-соединениями; histories, фактические faults, configs и node logs остаются в `quorum-integration/build/reports/network/`. Go нужен только для независимого checker, backend остаётся Java. Физическое отключение питания этими тестами не моделируется.

@@ -1,0 +1,606 @@
+{
+  "schema": 1,
+  "scope": "JFR profile settings,20s from node startup: includes setup/warmup/early measurement. CPU frames are samples, not percentages of request latency. FileForce threshold10ms; below-threshold forces are absent. Thread waits overlap across threads/nodes and include idle time.",
+  "nodes": [
+    {
+      "node": 0,
+      "jfrSha256": "d3bbe2e6d5a85209212ccfa54bd46e85f2ac9cd27619b68affdd7d1947dd7837",
+      "eventsSha256": "68f9ca3c393215d876842b4bd13c9614dd8aa19d6c3baaa6b3a24d57c563974f",
+      "recordedEventCounts": {
+        "jdk.GarbageCollection": 14,
+        "jdk.JavaMonitorEnter": 4,
+        "jdk.ExecutionSample": 120,
+        "jdk.ThreadPark": 6391,
+        "jdk.FileForce": 16
+      },
+      "executionSampleTopFrames": [
+        [
+          "io/grpc/netty/shaded/io/netty/handler/codec/http2/DefaultHttp2LocalFlowController.consumeBytes",
+          2
+        ],
+        [
+          "io/grpc/netty/shaded/io/netty/handler/codec/http2/DefaultHttp2Connection$DefaultPropertyKey.verifyConnection",
+          2
+        ],
+        [
+          "java/util/HashMap.putVal",
+          2
+        ],
+        [
+          "com/fasterxml/jackson/core/json/UTF8StreamJsonParser.findName",
+          2
+        ],
+        [
+          "java/util/List.copyOf",
+          2
+        ],
+        [
+          "com/sun/net/httpserver/Headers.normalize",
+          2
+        ],
+        [
+          "java/util/zip/InflaterInputStream.<init>",
+          1
+        ],
+        [
+          "java/lang/Class.createAnnotationData",
+          1
+        ],
+        [
+          "io/grpc/netty/shaded/io/netty/handler/codec/http2/DefaultHttp2RemoteFlowController$FlowState.incrementStreamWindow",
+          1
+        ],
+        [
+          "io/grpc/internal/RetriableStream$Sublistener.onReady",
+          1
+        ],
+        [
+          "java/util/ArrayDeque.pollFirst",
+          1
+        ],
+        [
+          "io/grpc/netty/shaded/io/netty/util/internal/shaded/org/jctools/queues/MpscUnboundedArrayQueue.offer",
+          1
+        ]
+      ],
+      "executionSampleFirstApplicationFrames": [
+        [
+          "io/github/yergaliuly/quorumlab/node/HttpApi.respond",
+          3
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/client/HttpKvCodec.object",
+          3
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/transport/GrpcTransport$1.deliver",
+          2
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/client/HttpKvCodec.decodePath",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/client/HttpKvCodec.header",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/client/HttpKvCodec.exact",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/client/HttpKvCodec.text",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/storage/wal/NioWalIo$ChannelHandle.lambda$force$0",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/client/HttpKvCodec.command",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/node/HttpApi.handle",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/kv/CommandCodec.hash",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/core/RaftState.<init>",
+          1
+        ]
+      ],
+      "recordedFileForce": {
+        "count": 16,
+        "sumMillis": 293.17372,
+        "maxMillis": 36.693087,
+        "paths": [
+          {
+            "path": "/var/lib/quorumlab/node/wal",
+            "count": 5,
+            "sumMillis": 124.459516,
+            "maxMillis": 36.693087
+          },
+          {
+            "path": "/var/lib/quorumlab/node/wal/checkpoint.tmp",
+            "count": 4,
+            "sumMillis": 58.590082,
+            "maxMillis": 19.231902
+          },
+          {
+            "path": "/var/lib/quorumlab/node/wal/wal-0000000000000001.log",
+            "count": 7,
+            "sumMillis": 110.124122,
+            "maxMillis": 34.011727
+          }
+        ]
+      },
+      "threadParkByThread": [
+        {
+          "thread": "raft-timer",
+          "count": 228,
+          "sumMillis": 19382.914132
+        },
+        {
+          "thread": "apply",
+          "count": 495,
+          "sumMillis": 16731.130931
+        },
+        {
+          "thread": "peer-callback-0",
+          "count": 732,
+          "sumMillis": 16627.783347
+        },
+        {
+          "thread": "peer-callback-1",
+          "count": 732,
+          "sumMillis": 16618.182308
+        },
+        {
+          "thread": "http-api-0",
+          "count": 486,
+          "sumMillis": 16589.736705
+        },
+        {
+          "thread": "http-api-2",
+          "count": 456,
+          "sumMillis": 12824.525319
+        },
+        {
+          "thread": "http-api-4",
+          "count": 470,
+          "sumMillis": 12692.197563
+        },
+        {
+          "thread": "http-api-3",
+          "count": 480,
+          "sumMillis": 12671.381293
+        },
+        {
+          "thread": "http-api-6",
+          "count": 468,
+          "sumMillis": 12519.714142
+        },
+        {
+          "thread": "http-api-1",
+          "count": 489,
+          "sumMillis": 12495.799281
+        },
+        {
+          "thread": "http-api-5",
+          "count": 475,
+          "sumMillis": 12491.800992
+        },
+        {
+          "thread": "http-api-7",
+          "count": 471,
+          "sumMillis": 12466.072107
+        }
+      ],
+      "maximumRecordedGcPauseMillis": 9.139648
+    },
+    {
+      "node": 1,
+      "jfrSha256": "6bffb6e945ca8f9d79e4a69be1d5b0e73546e57040a30f237d91cefd506cf597",
+      "eventsSha256": "0c9c0a071960b24e83755d4e7ba58a105ee9029c556541aa1ec20beebec5190d",
+      "recordedEventCounts": {
+        "jdk.GarbageCollection": 13,
+        "jdk.JavaMonitorEnter": 4,
+        "jdk.ExecutionSample": 139,
+        "jdk.ThreadPark": 8236,
+        "jdk.FileForce": 16
+      },
+      "executionSampleTopFrames": [
+        [
+          "java/lang/Class.getComponentType",
+          3
+        ],
+        [
+          "java/util/LinkedList.listIterator",
+          2
+        ],
+        [
+          "java/io/BufferedOutputStream.<init>",
+          2
+        ],
+        [
+          "java/lang/String.charAt",
+          2
+        ],
+        [
+          "java/util/concurrent/ConcurrentHashMap.get",
+          2
+        ],
+        [
+          "sun/net/httpserver/ServerImpl$Dispatcher.run",
+          2
+        ],
+        [
+          "io/grpc/netty/shaded/io/netty/util/ReferenceCountUtil.touch",
+          2
+        ],
+        [
+          "java/util/zip/ZipFile$Source.getEntryPos",
+          1
+        ],
+        [
+          "java/lang/invoke/DirectMethodHandle$Holder.newInvokeSpecial",
+          1
+        ],
+        [
+          "java/lang/Thread.<init>",
+          1
+        ],
+        [
+          "io/grpc/netty/shaded/io/netty/handler/codec/http2/DefaultHttp2LocalFlowController.consumeAllBytes",
+          1
+        ],
+        [
+          "io/grpc/netty/shaded/io/netty/util/Recycler.get",
+          1
+        ]
+      ],
+      "executionSampleFirstApplicationFrames": [
+        [
+          "io/github/yergaliuly/quorumlab/node/HttpApi.respond",
+          4
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/node/HttpApi.handle",
+          4
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/client/HttpKvCodec.json",
+          3
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/node/NodeRuntime.maybeSnapshot",
+          2
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/client/HttpKvCodec.header",
+          2
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/node/NodeRuntime.run",
+          2
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/transport/proto/RaftWire$Entry$Builder.mergeFrom",
+          2
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/core/RaftNode.status",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/core/RaftNode.step",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/transport/proto/PeerGrpc$PeerStub.deliver",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/client/HttpKvCodec.text",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/kv/CommandCodec.decode",
+          1
+        ]
+      ],
+      "recordedFileForce": {
+        "count": 16,
+        "sumMillis": 264.295975,
+        "maxMillis": 37.486432,
+        "paths": [
+          {
+            "path": "/var/lib/quorumlab/node/wal",
+            "count": 5,
+            "sumMillis": 85.37350699999999,
+            "maxMillis": 32.842538
+          },
+          {
+            "path": "/var/lib/quorumlab/node/wal/checkpoint.tmp",
+            "count": 4,
+            "sumMillis": 68.662059,
+            "maxMillis": 23.970437
+          },
+          {
+            "path": "/var/lib/quorumlab/node/wal/wal-0000000000000001.log",
+            "count": 7,
+            "sumMillis": 110.260409,
+            "maxMillis": 37.486432
+          }
+        ]
+      },
+      "threadParkByThread": [
+        {
+          "thread": "apply",
+          "count": 570,
+          "sumMillis": 18603.40111
+        },
+        {
+          "thread": "peer-callback-0",
+          "count": 674,
+          "sumMillis": 18537.90493
+        },
+        {
+          "thread": "peer-callback-1",
+          "count": 674,
+          "sumMillis": 18529.802602
+        },
+        {
+          "thread": "raft-timer",
+          "count": 824,
+          "sumMillis": 18496.235511
+        },
+        {
+          "thread": "http-api-0",
+          "count": 591,
+          "sumMillis": 17454.347246
+        },
+        {
+          "thread": "http-api-1",
+          "count": 594,
+          "sumMillis": 15437.321975
+        },
+        {
+          "thread": "http-api-3",
+          "count": 599,
+          "sumMillis": 14191.64678
+        },
+        {
+          "thread": "http-api-7",
+          "count": 586,
+          "sumMillis": 14127.759053
+        },
+        {
+          "thread": "http-api-5",
+          "count": 581,
+          "sumMillis": 14082.220305
+        },
+        {
+          "thread": "http-api-6",
+          "count": 582,
+          "sumMillis": 14072.92135
+        },
+        {
+          "thread": "http-api-4",
+          "count": 596,
+          "sumMillis": 14062.368632
+        },
+        {
+          "thread": "http-api-2",
+          "count": 583,
+          "sumMillis": 14044.429389
+        }
+      ],
+      "maximumRecordedGcPauseMillis": 9.795842
+    },
+    {
+      "node": 2,
+      "jfrSha256": "4b8a495bfcf64b048147a1406c43397a62e2fab5fd1f718c73648fa9522ad4ef",
+      "eventsSha256": "8e33e19e7d35004863be5dc4eee46b6899d25e890280c4499061568afec1a606",
+      "recordedEventCounts": {
+        "jdk.GarbageCollection": 15,
+        "jdk.JavaMonitorEnter": 8,
+        "jdk.ExecutionSample": 150,
+        "jdk.ThreadPark": 8950,
+        "jdk.FileForce": 18
+      },
+      "executionSampleTopFrames": [
+        [
+          "java/lang/ThreadLocal.get",
+          3
+        ],
+        [
+          "com/fasterxml/jackson/databind/ser/std/MapSerializer.serializeFields",
+          3
+        ],
+        [
+          "sun/security/provider/SHA2.implCompress0",
+          2
+        ],
+        [
+          "sun/net/httpserver/ServerImpl$Exchange.run",
+          2
+        ],
+        [
+          "sun/net/httpserver/ServerImpl$Dispatcher.run",
+          2
+        ],
+        [
+          "java.lang.invoke.LambdaForm$MH/0x00007028e81fd400.invoke",
+          2
+        ],
+        [
+          "com/fasterxml/jackson/core/base/ParserBase.<init>",
+          2
+        ],
+        [
+          "sun/nio/ch/NativeThread.current",
+          2
+        ],
+        [
+          "com/sun/net/httpserver/Headers.normalize",
+          2
+        ],
+        [
+          "io/grpc/netty/shaded/io/netty/buffer/UnsafeByteBufUtil.setMedium",
+          2
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/core/RaftState.<init>",
+          2
+        ],
+        [
+          "sun/misc/Unsafe.putOrderedLong",
+          2
+        ]
+      ],
+      "executionSampleFirstApplicationFrames": [
+        [
+          "io/github/yergaliuly/quorumlab/client/HttpKvCodec.object",
+          4
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/core/RaftState.<init>",
+          2
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/storage/wal/WalCodec.encode",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/client/HttpKvCodec.json",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/client/HttpKvCodec.decodePath",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/transport/proto/RaftWire$AppendEntries$Builder.mergeFrom",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/kv/CommandCodec.encode",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/kv/CommandCodec.keyBytes",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/core/RaftNode.step",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/node/HttpApi.handle",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/transport/proto/PeerGrpc$PeerStub.deliver",
+          1
+        ],
+        [
+          "io/github/yergaliuly/quorumlab/node/NodeRuntime.execute",
+          1
+        ]
+      ],
+      "recordedFileForce": {
+        "count": 18,
+        "sumMillis": 290.707225,
+        "maxMillis": 33.639879,
+        "paths": [
+          {
+            "path": "/var/lib/quorumlab/node/wal",
+            "count": 6,
+            "sumMillis": 88.280654,
+            "maxMillis": 30.177013
+          },
+          {
+            "path": "/var/lib/quorumlab/node/wal/checkpoint.tmp",
+            "count": 4,
+            "sumMillis": 75.813397,
+            "maxMillis": 33.639879
+          },
+          {
+            "path": "/var/lib/quorumlab/node/wal/wal-0000000000000001.log",
+            "count": 8,
+            "sumMillis": 126.613174,
+            "maxMillis": 23.89806
+          }
+        ]
+      },
+      "threadParkByThread": [
+        {
+          "thread": "raft-timer",
+          "count": 874,
+          "sumMillis": 18435.391954
+        },
+        {
+          "thread": "peer-callback-0",
+          "count": 701,
+          "sumMillis": 17572.767347
+        },
+        {
+          "thread": "peer-callback-1",
+          "count": 701,
+          "sumMillis": 17565.159214
+        },
+        {
+          "thread": "apply",
+          "count": 645,
+          "sumMillis": 17424.967976
+        },
+        {
+          "thread": "http-api-1",
+          "count": 672,
+          "sumMillis": 17400.545679
+        },
+        {
+          "thread": "http-api-0",
+          "count": 662,
+          "sumMillis": 17285.694624
+        },
+        {
+          "thread": "http-api-7",
+          "count": 663,
+          "sumMillis": 15898.88718
+        },
+        {
+          "thread": "http-api-3",
+          "count": 655,
+          "sumMillis": 15880.823205
+        },
+        {
+          "thread": "http-api-2",
+          "count": 656,
+          "sumMillis": 15858.490288
+        },
+        {
+          "thread": "http-api-4",
+          "count": 652,
+          "sumMillis": 15848.553993
+        },
+        {
+          "thread": "http-api-6",
+          "count": 652,
+          "sumMillis": 15801.706546
+        },
+        {
+          "thread": "http-api-5",
+          "count": 651,
+          "sumMillis": 15798.597812
+        }
+      ],
+      "maximumRecordedGcPauseMillis": 8.920933
+    }
+  ]
+}

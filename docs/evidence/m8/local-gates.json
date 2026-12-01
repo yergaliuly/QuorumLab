@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "capturedUtc": "2026-12-01T16:05:55.350364+00:00",
+  "sourceSnapshot": "/home/amateru/quorumlab-lab/runs/run-g2APVOFI/source",
+  "windows": {
+    "suites": 60,
+    "tests": 478,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 42
+  },
+  "linux": {
+    "suites": 60,
+    "tests": 520,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "external": {
+    "suites": 1,
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "docker": {
+    "suites": 3,
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "coverageLinux": {
+    "INSTRUCTION": {
+      "covered": 4411,
+      "missed": 142
+    },
+    "BRANCH": {
+      "covered": 564,
+      "missed": 92
+    },
+    "LINE": {
+      "covered": 463,
+      "missed": 3
+    },
+    "COMPLEXITY": {
+      "covered": 366,
+      "missed": 93
+    },
+    "METHOD": {
+      "covered": 121,
+      "missed": 2
+    },
+    "CLASS": {
+      "covered": 51,
+      "missed": 0
+    }
+  },
+  "coverageWindows": {
+    "INSTRUCTION": {
+      "covered": 4410,
+      "missed": 143
+    },
+    "BRANCH": {
+      "covered": 561,
+      "missed": 95
+    },
+    "LINE": {
+      "covered": 463,
+      "missed": 3
+    },
+    "COMPLEXITY": {
+      "covered": 363,
+      "missed": 96
+    },
+    "METHOD": {
+      "covered": 121,
+      "missed": 2
+    },
+    "CLASS": {
+      "covered": 51,
+      "missed": 0
+    }
+  },
+  "goTests": 22,
+  "matrix": {
+    "status": "COMPLETE",
+    "cells": 72,
+    "operations": 22958,
+    "unknownOutcomes": 4,
+    "independentRawMathVerification": "PASS"
+  },
+  "remoteCI": "pending",
+  "physicalPowerLoss": "not tested"
+}

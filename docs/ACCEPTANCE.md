@@ -1,6 +1,6 @@
 # Матрица приёмки QuorumLab
 
-Основание: [ТЗ v1.0](TECHNICAL_SPECIFICATION.md), разделы 2, 3 и 8. Ниже — карта проверок и фактических свидетельств. **M1 проверяет T-12/T-13 и storage-часть T-17; M2 добавил election/restart; M3 — AppendEntries/commit/apply, Figure 8 и safety simulation. Полные распределённые клиентские сценарии T-01…T-18 ещё не закрыты.** Исторические результаты не следует принимать за результаты более поздних этапов. После реализации сохраняем test path/команду, build/commit и артефакт прогона.
+Основание: [ТЗ v1.0](TECHNICAL_SPECIFICATION.md), разделы2,3 и8. На1 декабря2026 все T01–T18 сопоставлены с фактически выполненными Linux/Docker tests M8; [final audit](evidence/m8/acceptance-final.json). M8 remote CI/merge и M9 showcase/human reproduction ещё впереди. Исторические результаты ниже не следует принимать за результаты более поздних этапов.
 
 ## Свидетельства M0 build от 7 ноября 2026
 
@@ -157,6 +157,19 @@ Liveness проверяется при оговорённых условиях �
 
 Привязка к раннему этапу означает появление проверки, а не отмену повторного выполнения после существенного изменения реализации.
 
+### Дополнительные фактические свидетельства M8 Task2
+
+Fresh ext4 `run-Cyvo6FLJ`:506/506 обычных tests, Docker5/5, external2/2, failures/errors/skips0. [Raw histories, configs, faults, logs/status, environment/source manifest](evidence/m8/network/README.md). Это срез до runtime metrics; итоговый M8 gate ещё открыт.
+
+| Сценарии | Реально выполненное свидетельство |
+|---|---|
+| T-04/T-07/T-11 | `NetworkFaultIntegrationTest.minorityCannotConfirmReadsOrWritesAndOldSuffixIsRepaired`: minority PUT/GET Retry, majority commit, rejoin old suffix, concurrent clients; Porcupine11opsOk |
+| T-09/T-10 | `lostCasResponseAndLeaderCrashStillReturnOriginalCachedSuccess`: downstream client response потерян после реального CAS, значение видно; kill leader; повтор вернул прежнийOK/revision; Porcupine4opsOk |
+| T-15/T-18 | `directedLossAndDelayRecoverThenLaggingNodeInstallsSnapshotAndAllRestart`: actual proxy controls/RPC failure, snapshotInstalledCount>0, all-node restart и cached response; Porcupine21opsOk |
+| T-17 | `DiskFullIntegrationTest.realEnospcFailsClosedAndHealthyMajorityContinues`: actual2MiBtmpfs filled, dd No space left on device, nodeFAILED/walFailures>0/no success, majority progress; Porcupine4opsOk. tmpfs не является durability-свидетельством |
+
+Все T01–T18 и новые metrics/benchmark/coverage повторно сверяются при финальном закрытии M8.
+
 ## Уровни и целевые gates
 
 | Уровень | Когда | Цель из ТЗ |
@@ -174,11 +187,11 @@ CI также включает build и static analysis. Ориентиры core
 
 ## Завершение v1.0
 
-- [ ] Все T-01…T-18 проходят; негативные условия действительно введены.
-- [ ] Нет известных нерешённых safety/linearizability violations; найденные ошибки имеют trace и regression test.
+- [x] Все T-01…T-18 проходят локально в финальном M8 gate; негативные условия действительно введены.
+- [x] Нет известных нерешённых safety/linearizability violations; найденные ошибки checker/runner имеют reproductions и regression tests.
 - [ ] Выполнены проверки уровней CI/release и зафиксирован фактически достигнутый объём симуляции/coverage.
 - [ ] README объясняет запуск, demo, архитектуру, guarantees/failure model и ограничения.
-- [ ] Бенчмарки воспроизводимы, результаты отделены от целей.
+- [x] Бенчмарки воспроизводимы, результаты отделены от целей:72/72,22958operations, raw math/hashes/Porcupine, repeat и JFR.
 - [ ] Другой человек воспроизводит демонстрацию; нет заявлений о непроверенных гарантиях.
 
 ## Свидетельства M1 File WAL/checkpoint/recovery от 15 ноября 2026

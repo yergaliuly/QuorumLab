@@ -1,0 +1,22 @@
+{
+  "checkerBinarySha256": "f416e7e020c52565dec60e2293479850bdab920fa430156761f03375a23013bc",
+  "scope": "Final standalone WSL Go checker used with the unchanged verified run-g2APVOFI Java/runtime source; manifest separates binary hash from Java source snapshot.",
+  "sources": {
+    "validation/porcupine/README.md": "f56c83480c02e51f838e29f62da254efcfa084283d572b49dc9071556ee9a216",
+    "validation/porcupine/concurrency_test.go": "5b543f5f961907013647d91bab2ad516b1d9037b7e898209562f070988009ac9",
+    "validation/porcupine/go.mod": "11526eea83e8cd857f29f4dc03b8cd19a0397ed93c1c7b9c41c900da79a4ac52",
+    "validation/porcupine/go.sum": "964be2f289a56a21bd621cfcc71a6c6768904449b73d2a2a7df8717ce43d1bdf",
+    "validation/porcupine/history.go": "4bcfdfe0018adc2112be70d1a3fa5e76e6765114bdf66bbb98914c449fda8bc8",
+    "validation/porcupine/history_test.go": "ec41d0608e10014826957663538af41ee7d2e6becd4597d5ce07b0f775099678",
+    "validation/porcupine/intern.go": "94db26e4d0d07504cb1e54f5aba1882efd401d744f533485d7282a7c32814c53",
+    "validation/porcupine/intern_test.go": "edb980c8062ab70a70513bbc16ffca9e23add33a6e6419c529883c41094a3d08",
+    "validation/porcupine/large_values_test.go": "ef18bdf355b3fc5b8765594e4e6df8edc21b36c52c88bc380fc5d60d57ea1f97",
+    "validation/porcupine/main.go": "cda2be0a294fff7fd496c84cf0771b428b24bb54a8cb4b3dac4c7fda4296b482",
+    "validation/porcupine/main_test.go": "e78b08871cb74e45af5f79814f007f66cf38357cf950e660ce48f6865a1bac4c",
+    "validation/porcupine/model.go": "0a9f4e6723b51238b5ca45b6897d7537f918727e70c0716d5176ae8f00d0707a",
+    "validation/porcupine/model_test.go": "dd61edca39a4c7ba287f9a1b7293cac4464fd956e271d8e7c27860dfd5bbe30a",
+    "validation/porcupine/testdata/concurrent-reads.json": "37880800f7f908a494b10bbb4e0d4a679430c4cf1da60bc1c6357fb9b4b3ffb6",
+    "validation/porcupine/testdata/concurrent-writes.json": "35adb6caf8b8b5164d2d6c396894521691d2fc85752ff7acef4471e1abf0ca4a",
+    "validation/porcupine/testdata/large-values-schedule.json": "e8b02b4027ce1a1a5022dc52b8cd33ee971bfa30f6efe494a0b2a7e24a4384d6"
+  }
+}

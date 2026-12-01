@@ -19,6 +19,9 @@ class GrpcTransportTest {
                 assertEquals(new RaftEvent.RpcReceived(a,rpc),qb.poll(8,TimeUnit.SECONDS));
                 assertNull(qa.poll(100,TimeUnit.MILLISECONDS),"Transport receipt is not a Raft reply");
                 assertEquals(1,sender.metrics().sent());
+                int bytes=new EnvelopeCodec("test",a,java.util.List.of(a,b,c),"raft-v1").encode(b,rpc).getSerializedSize();
+                assertEquals(bytes,sender.metrics().sentPayloadBytes());
+                assertEquals(bytes,receiver.metrics().receivedPayloadBytes());
             }
         }
     }

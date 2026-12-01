@@ -14,12 +14,15 @@ out/
 node_modules/
 dist/
 coverage/
+!docs/evidence/m8/coverage/
+!docs/evidence/m8/coverage/**
 
 # Local node data and disposable runtime output (not test fixtures)
 /data/
 /logs/
 /tmp/
 *.log
+!docs/evidence/**/*.log
 *.hprof
 
 # Local environment variables; keep the documented example trackable

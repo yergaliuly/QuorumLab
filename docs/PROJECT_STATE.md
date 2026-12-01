@@ -4,13 +4,13 @@
 
 **Действующее поручение 2026-12-01:** довести v1 до всех gates M0–M9. Пользователь прямо разрешил ассистенту push, PR и merge; прежние запреты push ниже — исторические и заменены этим разрешением. Computer use запрещён, предпочтение одного агента сохраняется. Лицензия MIT выбрана пользователем. Активная цель и текущая работа — [EXECUTION_LEDGER](EXECUTION_LEDGER.md).
 
-M6 PR #10 принят ассистентом через GitHub CLI yergaliuly: merge `e1c46292c1cc2df75341913b84aa19933be5a4a9`; PR CI 46649692131 / push 46649681673 / main 46650404395 success Ubuntu/Windows, Docker gate в Ubuntu success. GitHub connector write возвращал 403; используется CLI. Текущая ветка `feat/m7-chaos-lab` основана на merge M6. Полный проект пока не завершён.
+M6 PR #10 принят ассистентом через GitHub CLI yergaliuly: merge `e1c46292c1cc2df75341913b84aa19933be5a4a9`; PR CI 46649692131 / push 46649681673 / main 46650404395 success Ubuntu/Windows, Docker gate в Ubuntu success. GitHub connector write возвращал 403; используется CLI. M7 PR11 merged2aa11b6: PR46658533944/push46658520634/main46659099019 success Ubuntu/Windows/Docker. Extra GitHub nightly46659268921 также10000/10000PASS. Текущая ветка `feat/m8-validation` от merge M7. Полный проект пока не завершён.
 
 ## Цель и текущий объём
 
 Создать инженерный портфолио-проект: Java KV-store с собственной реализацией Raft, устойчивым хранением и воспроизводимой симуляцией отказов. Главный критерий — корректность, подтверждённая тестами в явно заданной модели отказов.
 
-M0–M6 завершены, PR #10 и main CI прошли. M6: Windows 348 non-skipped + 41 Linux skips, fresh ext4 run-5mVcUeJJ 431/431, Docker 1/1. M7 local gates выполнены: Windows416+41 skips, ext4499/499, jqwik100 seeds + ten full replay traces, actual10000/10000 campaign279242ms. [Дизайн](superpowers/specs/2026-12-01-chaos-lab-design.md), [план](superpowers/plans/2026-12-01-m7-chaos-lab.md), [Chaos Lab](CHAOS_LAB.md), [raw evidence](evidence/m7/README.md). Следующий шаг — PR/CI/merge M7. M7–M9 остаются активной целью.
+M0–M7 завершены, включая PR/main CI и actual10000 seeds локально/GitHub. M8 реализован и локально проверен: Windows436 passed/42 Linux skips, fresh ext4run-g2APVOFI520/520, Docker5/5, external2/2 (100 cross-check histories), Go22/22, Linux core coverage99.36%line/85.98%branch. Все72 workload combinations и22958 operations повторно проверены последним Porcupine; raw CSV/metrics/hash пересчитаны независимо. Target47.2writes/s,p95=2476ms, repeat46.0/2460ms; ориентиры не достигнуты, JFR profile опубликован с ограничениями. [Evidence](evidence/m8/README.md), [benchmark results](BENCHMARKS.md), [ADR-010](adr/0010-independent-validation-and-measurements.md). Remote M8 PR/main CI и merge ещё впереди, затем M9. Все60 payload files M7fixtures совпали после rerun; текущий fingerprint10bab371, только manifests обновлены. Полный проект ещё не завершён.
 
 ## Учебный формат
 
@@ -40,6 +40,8 @@ M0–M6 завершены, PR #10 и main CI прошли. M6: Windows 348 non-
 
 ## Что закреплено
 
+**Пройдено в M7/M8:** точные event traces и build fingerprint, сохранённые regressions, различие executed seeds/лимита времени; внешний Porcupine и отдельная Go-модель, строгий JSON/Unicode, открытые intervals unknown outcome; Testcontainers fixtures/Toxiproxy directed links, потеря ответа CAS и сохранённая session, реальный ENOSPC; раздельные WAL persist/file-force/directory-force метрики, cumulative bounded histogram, serialized RPC payload bytes и process CPU/RSS. Task2 gates пройдены, нагрузочная матрица ещё выполняется. [VALIDATION](VALIDATION.md).
+
 - Сохранены без изменения полная спецификация v1.0 и поясняющий исходный текст.
 - Составлены обзор архитектуры, список пробелов в контрактах, дорожная карта M0–M9 и локальный backlog QL-001…QL-012.
 - Сохранена прослеживаемость 15 FR, 10 NFR, 10 safety-инвариантов, 3 условий liveness и 18 обязательных сценариев.
@@ -59,8 +61,8 @@ M0–M6 завершены, PR #10 и main CI прошли. M6: Windows 348 non-
 | M4 KV/Client | Завершён: PR #8 merged 3173d82; PR/push/main CI success Ubuntu/Windows |
 | M5 Real Cluster | Завершён: PR #9 merged 4fa9570, PR/push/main CI success; Windows318+24, ext4356/356, Docker1/1, Compose smoke |
 | M6 Snapshot | Завершён: PR10 merged e1c4629, PR/push/main CI success; Windows348+41, ext4431/431, Docker1/1 |
-| M7 Chaos Lab | Local gates passed: Windows416+41, Linux499/499, jqwik100 seeds, ten exact traces, actual10000/10000 seeds; remote gate pending |
-| M8–M9 | Далее в активной цели полного завершения v1 |
+| M7 Chaos Lab | Завершён: PR11 merged2aa11b6, PR/push/main CI success; Windows416+41, Linux499/499, actual10000/10000 локально и GitHub nightly |
+| M8–M9 | M8 local gates завершены; PR/main CI ещё впереди. M9 остаётся в активной цели |
 | QL-001 | Выполнено в объёме M0: ADR-001 фиксирует scope/API baseline/failure model, отложенные вопросы привязаны к M1/M4+ |
 | QL-002 | Выполнено: PR #1 merged, реальный CI 42643809327 Ubuntu/Windows success |
 | QL-003 | Начальный объём выполнен: RaftCore, события/эффекты, DTO голосования/HardState, порты; ADR-002 задаёт ordering. Расширение log/apply/snapshot в M1–M6 |
@@ -69,14 +71,14 @@ M0–M6 завершены, PR #10 и main CI прошли. M6: Windows 348 non-
 | QL-006 | Выполнено: PR #5 merged eabf1b3, CI PR 43718265515 / main 43718416419 success |
 | QL-007…QL-009 | Выполнены, CI/merge M2 подтверждены; классы расширены и переименованы в RaftNode/RaftSimulation в M3 |
 | QL-010…QL-012 | Реализованы и локально проверены: AppendEntries/durable repair, nextIndex/matchIndex, current-term commit, Figure 8 |
-| Локальный Git | Одна ветка feat/m7-chaos-lab от e1c4629; main/origin/main обновлены после M6 |
-| GitHub | PR #10 merged e1c46292c1cc2df75341913b84aa19933be5a4a9; CI PR/main success. M7 пока локально |
+| Локальный Git | Один связный срез feat/m8-validation от2aa11b6; локальные gates завершены, подготовлен PR |
+| GitHub | PR11 merged2aa11b6, PR/main CI и дополнительный Chaos nightly46659268921 success |
 | Автор коммитов | Локально: `yergaliuly <244538599+yergaliuly@users.noreply.github.com>`; глобальный автор других проектов не изменён |
 | HTTPS-доступ к GitHub | Локальный Git Credential Manager содержит yergaliuly; его credential проверен через GitHub API `/user` и `/repos/yergaliuly/QuorumLab`, login совпал и `permissions.push=true` |
 | Java/JDK и Git | Локальная проверка: Temurin OpenJDK 21.0.12.1, javac 21.0.12.1; Git работает, main и origin/main совпали после push |
 | Редактор | VS Code; пользователь подтвердил установку предложенных расширений Java |
 | Gradle/Docker/WSL окружение | Wrapper Gradle 9.9.0; WSL2 Ubuntu/OpenJDK 21; ext4 стенд `/home/amateru/quorumlab-lab`. WAL tests создают данные внутри ext4 source snapshot/build/tmp/test-files, будущие node data — отдельный `data/`. Проверены force/recovery/process halt; физический power loss не проверен |
-| Код, сборка и тесты продукта | Core/storage/KV/client/checker/simulator/transport/node production Java; integration test-only, bench впереди. M6 Linux 431/431 + Docker 1/1, Windows 348 non-skipped + 41 skipped. Core guards проходят |
+| Код, сборка и тесты продукта | Java product + simulator/checkers/bench; M8 Windows436passed+42skips, Linux520/520, Docker5/5, Go22/22,72benchmarks. Полные данные — evidence/m8 |
 
 ## Текущий учебный шаг
 

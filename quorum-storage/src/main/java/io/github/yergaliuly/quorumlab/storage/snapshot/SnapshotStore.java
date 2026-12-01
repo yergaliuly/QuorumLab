@@ -22,6 +22,7 @@ public final class SnapshotStore implements AutoCloseable {
     private final Path root;
     private final FileChannel owner;
     private final Observer observer;
+    private final WalMetrics walMetrics=new WalMetrics();
     private FileWal wal;
     private StoreManifest manifest;
     private KvImage image=KvImage.empty();
@@ -60,7 +61,7 @@ public final class SnapshotStore implements AutoCloseable {
                 if(!decoded.metadata().equals(expected))throw new IOException("Active snapshot descriptor mismatch");image=decoded.image();
             }
             var generation=root.resolve(manifest.generation());requireDirectory(generation);
-            wal=FileWal.open(generation,manifest.snapshot().map(SnapshotMetadata::lastIncluded).orElse(LogPosition.empty()));
+            wal=FileWal.open(generation,manifest.snapshot().map(SnapshotMetadata::lastIncluded).orElse(LogPosition.empty()),walMetrics);
         } else {
             if(marked)throw new IOException("Initialized store has no manifest");
             try(var children=Files.list(root)) {
@@ -68,10 +69,10 @@ public final class SnapshotStore implements AutoCloseable {
                     throw new IOException("Ambiguous store without manifest");
             }
             var legacy=root.resolve("wal");
-            if(Files.exists(legacy,LinkOption.NOFOLLOW_LINKS)) {requireDirectory(legacy);wal=FileWal.open(legacy);}
+            if(Files.exists(legacy,LinkOption.NOFOLLOW_LINKS)) {requireDirectory(legacy);wal=FileWal.open(legacy,LogPosition.empty(),walMetrics);}
             else {
                 if(exists("identity") || exists("identity.tmp"))throw new IOException("Identity exists without WAL");
-                Files.createDirectory(legacy);forceDirectory(root);wal=FileWal.create(legacy);
+                Files.createDirectory(legacy);forceDirectory(root);wal=FileWal.create(legacy,LogPosition.empty(),walMetrics);
             }
             manifest=new StoreManifest("wal",Optional.empty());writeManifest(manifest,false);
         }
@@ -84,6 +85,7 @@ public final class SnapshotStore implements AutoCloseable {
         cleanup();
     }
     public synchronized FileWal wal(){ready();return wal;}
+    public WalMetrics.Snapshot walMetrics(){return walMetrics.snapshot();}
     public synchronized KvImage image(){ready();return image;}
     public synchronized RaftState state(){ready();return manifest.snapshot().map(s->wal.state().toRaftState(s)).orElseGet(()->wal.state().toRaftState());}
 
@@ -164,7 +166,7 @@ public final class SnapshotStore implements AutoCloseable {
         var next=new StoreManifest("wal-"+UUID.randomUUID().toString().replace("-",""),Optional.of(metadata));
         var directory=Files.createDirectory(root.resolve(next.generation()));FileWal nextWal=null;
         try {
-            nextWal=FileWal.create(directory,metadata.lastIncluded());
+            nextWal=FileWal.create(directory,metadata.lastIncluded(),walMetrics);
             var records=new ArrayList<WalRecord>();records.add(new WalRecord.SetHardState(hardState.currentTerm(),hardState.votedFor()));
             for(var entry:suffix)records.add(new WalRecord.AppendEntry(entry.index(),entry.term(),WalRecord.EntryType.valueOf(entry.type().name()),entry.command()));
             records.add(new WalRecord.SetCommitIndex(hardState.commitIndex()));nextWal.persist(records);

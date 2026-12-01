@@ -23,6 +23,11 @@ class NodeRuntimeTest {
             for(int i=0;i<3;i++) { nodes[i]=new NodeRuntime(configs.get(i));nodes[i].start(); }
             int leader=leader(nodes); var id=UUID.randomUUID(); var put=KvCommand.put(id,1,"key",Bytes.copyOf(new byte[]{7}));
             var first=success(nodes[leader],put); assertEquals(KvResult.Code.OK,first.code());
+            var metrics=nodes[leader].status();
+            assertTrue(((io.github.yergaliuly.quorumlab.storage.wal.WalMetrics.Snapshot)metrics.get("walIo")).writtenBytes()>0);
+            assertTrue(((io.github.yergaliuly.quorumlab.storage.wal.LatencyHistogram.Snapshot)metrics.get("walPersistLatency")).count()>0);
+            assertTrue(((ProcessMetrics.Sample)metrics.get("process")).rssBytes()>0);
+            assertTrue(((Number)metrics.get("rpcSentPayloadBytes")).longValue()>0);
             assertEquals(first,success(nodes[leader],put));
             nodes[leader].close();nodes[leader]=null; int replacement=leader(nodes);
             assertEquals(Bytes.copyOf(new byte[]{7}),success(nodes[replacement],KvCommand.get("key")).value().orElseThrow());

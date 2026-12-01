@@ -1,0 +1,1 @@
+{"schema":1,"historySha256":"de9d58ffc7f56c1fcef65ed255a0b6b29b59622de44c6379fc24e8a68c8de9f4","goVersion":"go1.27.4","verdict":"Ok","model":"quorumlab-kv-v1","porcupine":"v1.3.1","operations":4,"unknownOperations":1,"elapsedNanos":2286816,"timeoutNanos":5000000000}
