@@ -8,8 +8,8 @@
 |---|---|
 | M0–M2 | Приняты, локальные/remote gates подтверждены ранее |
 | M3 | PR #7 merged 005ed0f; PR/push CI success, main run 46624778212 success, Ubuntu/Windows |
-| M4 | Локальный gate feat/m4-kv-client выполнен: KV/dedup/client/checker/simulation, Linux 335/335, Windows 302+19 skips; следующий шаг push/PR/CI/merge |
-| M5 | Далее: versioned gRPC/Protobuf, HTTP, serialized runtime, bounded queues, три JVM, Docker Compose, real API faults |
+| M4 | Завершён: PR #8 merged 3173d82; PR 46628902768 / push 46628795985 / main 46630226676 success Ubuntu/Windows. Linux 335/335, Windows 302+19 skips |
+| M5 | Local gate feat/m5-real-cluster выполнен: Windows 318+24 skips; ext4 356/356 + Docker 1/1; Compose API/restart/slow-body checks прошли. Далее commit/PR/CI/merge |
 | M6 | Далее: state-machine image + atomic snapshot store/manifest, compaction/rotation, InstallSnapshot и crash matrix |
 | M7 | Далее: полный trace/fault/replay contract, 10 regression scripts, 100 PR seeds, фактические 10 000 nightly seeds |
 | M8 | Далее: внешний Porcupine checker, T01–T18, multiprocess/network/disk checks, coverage и реальные benchmark artifacts |
@@ -44,4 +44,21 @@ Ruling: jqwik 1.9.3 — test-only, EPL-2.0; 1.10.x не выбирается и�
 - Dedup mutation probe: два tests выявили повторное исполнение PUT и CAS. Guard восстановлен перед final build.
 - Windows final без build cache: 321 registered, 302 non-skipped, 19 Linux skips, 0 failures/errors; 42 executed tasks.
 - WSL final run-KyofCJpe: 335/335, 25 suites, 0 failures/errors/skips, 31 executed/11 up-to-date, ext4; 500 jqwik checks реально выполнены.
-- Дальше: документы/source manifest, commit/push, один PR M4 и CI exact head; затем M5. Никаких новых разрешений на обычную разработку/merge не требуется.
+- M4 commit d4b8007, PR #8, merge 3173d82e0f29545f57cf9cd806cea863839b1a52; remote gates выше. Никаких новых разрешений на обычную разработку/merge не требуется.
+
+## M5 промежуточные свидетельства
+
+- Codec/config/runtime/HTTP API tests сначала отсутствующие API (RED), затем targeted suites GREEN.
+- HTTP body stall regression действительно упал: headers завершали send с InputStream, последующее чтение выходило за deadline. Исправление: bounded BodySubscriber + общий future deadline/cancel; test GREEN.
+- ext4 run-GxWviCRz: runtime + WAL + real gRPC failover/restart прошли. run-A6gct2bN и run-xJVmgMmW: три независимые JVM, HTTP/SDK, kill/majority loss/old leader return/full restart, independent short-history checker прошли. Это промежуточные snapshots до final gate.
+- Docker 29.1.3, Compose 2.40.3; Testcontainers 2.0.5. Image base Temurin 21 JRE noble закреплён digest sha256:5112224de7021c323cbd1ba750c49c4366525aaa91d0b24ce8fe8708f78e4600 (фактическая JVM 21.0.13.1+2).
+- Первый Docker gate: container RUNNING, NetworkSettings.Ports[8101]=null. Контрольный опыт с одинаковыми image/localhost publication: internal → null, обычный отдельный bridge → HostIp=127.0.0.1/назначенный порт. Убрано internal=true; private bridge не публикует peer ports, API только loopback. Исходящий интернет не блокируется; не называть это egress isolation.
+- Review config compatibility: maxSessions и schema влияют на replay. Identity сохраняет applicationId; envelope SHA-256 связывает applicationId и sorted voter IDs. Negative tests отвергают несовпадающие semantics/membership. CI/merge M5 ещё впереди.
+
+## M5 final local gate
+
+- Windows clean test build --no-build-cache: SUCCESS, 342 registered / 318 non-skipped / 24 Linux skips, 0 failures/errors, 34 suites, 60 tasks executed. Лог tmp/m5-windows-verified.log.
+- WSL свежий ext4 snapshot `/home/amateru/quorumlab-lab/runs/run-zNumkfzU/`: SUCCESS, 356/356, 0 failures/errors/skips, 34 suites; 49 tasks executed/11 up-to-date, без build cache. Лог tmp/m5-linux-verified.log; source.sha256/environment.txt/build.log сохранены.
+- Отдельный DockerClusterTest на этом snapshot/image: 1/1 SUCCESS, 22s; kill leader, majority loss, all restart/dedup, non-root identity; chmod отказ checkpoint write → FAILED/нет success/другая пара продолжает. tmp/m5-docker-verified.log. Docker запускается через WSL root, права пользователя/socket не менялись.
+- Compose smoke image 5b9a6971dbee: три non-root узла, API binding 127.0.0.1, peer unpublished, actual volumes ext4; PUT/GET/CAS/DELETE/tombstone/dedup; graceful stop/up всех сохраняет data/session и увеличивает incarnation. Недополученный HTTP body закрыт через 5.789s. Тестовый проект quorumlab-m5-ce6cc09ea1 и его volumes удалены собственным cleanup, чужие контейнеры не изменялись. tmp/m5-compose-verified.log.
+- После final builds менялись документация и Git eol=lf для новых proto/Dockerfile и LICENSE; исполняемые байты не изменялись. Сверены 162 файла snapshot manifest, 114 executable/config files с checkout, 174 local links; actionlint 1.7.12 и git diff --check прошли. Physical power loss, snapshots и полный fault/performance campaign не заявлены.

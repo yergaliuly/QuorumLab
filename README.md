@@ -4,7 +4,7 @@
 
 Главный результат — проверяемая корректность в заданной модели сбоев. Проект не предназначен для критичных данных или публичного production-развёртывания.
 
-**Статус на 1 декабря 2026:** M0–M3 приняты с успешным CI. M4 реализован и локально проверен: KV/CAS/revisions/tombstones, дедупликация, SDK retries и независимый history checker. Linux 335/335 тестов; Windows 302 non-skipped и 19 Linux skips. Активно завершаются M5–M9: настоящая сеть/кластер, snapshots, полный chaos lab, validation и dashboard. M4 ожидает CI/merge.
+**Статус на 1 декабря 2026:** M0–M4 приняты с успешным CI. M5 реализован и локально проверен: настоящий gRPC/HTTP кластер, persistent identity, runtime, SDK и Docker Compose. Linux 356/356 + отдельный Docker gate; Windows 318 non-skipped и 24 Linux skips. M5 ожидает CI/merge. M6–M9 (snapshots, полный chaos lab, validation, dashboard) продолжаются в активной цели завершения v1.
 
 ## Сборка
 
@@ -14,7 +14,7 @@
 .\gradlew.bat clean test build
 ```
 
-На Linux: `./gradlew clean test build`. Глобальная установка Gradle не нужна. Обычный build выполняет core, simulator, storage и integration tests; остальные шесть модулей пока показывают `NO-SOURCE`. На Windows выполняются portable tests, Linux filesystem/process/integration tests явно skipped. Подробности — в [руководстве по сборке](docs/BUILD.md).
+На Linux: `./gradlew clean test build`. Глобальная установка Gradle не нужна. Обычный build проверяет все Java-модули; Docker cluster gate выполняется отдельно и обязателен в Ubuntu CI. На Windows выполняются portable tests, Linux filesystem/process/integration tests явно skipped. Подробности — в [руководстве по сборке](docs/BUILD.md).
 
 Для отдельного Linux-стенда из Windows checkout: `wsl.exe -d Ubuntu --exec bash scripts/test-wsl.sh`. Скрипт создаёт свежий снимок на ext4 внутри WSL и выполняет полный build без переиспользования кэша результатов. Окружение, manifest и отчёт сохраняются в `$HOME/quorumlab-lab/runs/`; WAL test files создаются в `quorum-storage/build/tmp/test-files` снимка, будущие node data отделены в `data/`. [Подробности и примеры](docs/M0_GUARDRAILS.md).
 
@@ -33,6 +33,9 @@
 | [ADR-005](docs/adr/0005-durable-log-replication.md) | Сериализация log persistence, корреляция RPC, границы apply/admission |
 | [KV и клиент](docs/KV_AND_CLIENT.md) | Значение команд, revisions/ABA, dedup/retry и проверка историй |
 | [ADR-006](docs/adr/0006-kv-session-and-client-semantics.md) | Контракты KV/session/unknown outcome и bounded checker |
+| [Запуск кластера](docs/RUNNING.md) | Docker Compose/WSL, HTTP API, конфигурация, остановка с сохранением данных |
+| [Реальный runtime и сеть](docs/REAL_CLUSTER.md) | gRPC/Protobuf, event loop/workers, HTTP/deadlines, Docker и найденные ошибки |
+| [ADR-007](docs/adr/0007-real-node-network-and-identity.md) | Transport receipt, persistent identity/config compatibility, bounded runtime |
 | [ADR-001](docs/adr/0001-scope-consistency-and-failure-model.md) | Границы v1, согласованность, модель отказов и отложенные решения |
 | [ADR-002](docs/adr/0002-core-events-and-virtual-time.md) | Решения об идентификаторах, persist completion и порядке событий |
 | [ADR-003](docs/adr/0003-wal-checkpoint-and-recovery.md) | Протокол сохранения WAL, recovery policy, границы гарантий |
@@ -49,6 +52,6 @@
 
 Последовательность: фундамент → storage → выборы → репликация → KV и клиент → реальный кластер → snapshots → расширенная симуляция → глубокая проверка → dashboard и демонстрация. Минимальный симулятор развивается с первых этапов.
 
-Команды запуска кластера появятся после реализации соответствующих этапов. Планируемые возможности не являются уже работающими гарантиями.
+Реальный кластер запускается по [RUNNING](docs/RUNNING.md). Snapshots, полный chaos lab и dashboard ещё не являются завершёнными возможностями.
 
 Лицензия кода проекта — [MIT](LICENSE). Зависимости сохраняют собственные лицензии.

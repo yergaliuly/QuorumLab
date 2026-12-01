@@ -94,19 +94,20 @@
 
 **Позднее отдельное решение:** ReadIndex. Для первой корректной версии достаточно согласованного log-based GET.
 
-Свидетельство: fresh WSL/ext4 run-KyofCJpe, 335/335; [ADR-006](adr/0006-kv-session-and-client-semantics.md), [учебный разбор](KV_AND_CLIENT.md). CI/merge M4 ожидаются.
+Свидетельство: fresh WSL/ext4 run-KyofCJpe, 335/335; [ADR-006](adr/0006-kv-session-and-client-semantics.md), [учебный разбор](KV_AND_CLIENT.md). PR #8 merged 3173d82; PR/push/main CI success, M4 завершён.
 
 ## M5 — Real Cluster
 
 **Результат:** три отдельных JVM с реальными RPC, HTTP API и Docker Compose.
 
-- [ ] Описать versioned Protobuf envelope, cluster/node identity и проверки membership.
-- [ ] Подключить gRPC peers и HTTP adapter с API v1 и согласованной картой ошибок.
-- [ ] Реализовать runtime event loop, управление очередями/backpressure, reconnect, graceful stop и диагностику ошибок диска.
-- [ ] Проверять clusterId/dataDir при запуске; выделить каждому узлу собственные порты и каталог.
-- [ ] Добавить status, структурированные логи и метрики role/term/leader/commit/applied/RPC/latency/failure.
-- [ ] Подготовить Docker Compose и multiprocess/Testcontainers tests в изолированной сети.
-- [ ] Проверить один отказ, потерю большинства, возвращение старого лидера и restart всех узлов.
+- [x] Описать versioned Protobuf envelope, cluster/node identity и проверки membership/application config.
+- [x] Подключить gRPC peers и HTTP adapter с API v1 и согласованной картой ошибок.
+- [x] Реализовать runtime event loop, bounded queues/backpressure, reconnect, graceful stop и диагностику ошибок диска.
+- [x] Проверять clusterId/dataDir/boot counter/semantics при запуске; отдельные порты и каталоги.
+- [x] Добавить status, structured logs, role/term/leader/commit/applied/RPC/latency/failure counters.
+- [x] Подготовить Docker Compose и multiprocess/Testcontainers tests: private bridge, API только localhost.
+- [x] Проверить один отказ, потерю большинства, возвращение старого лидера, restart всех узлов и checkpoint write failure.
+- [ ] Подтвердить CI/merge M5 (local gate: Linux 356/356 + Docker 1/1, Windows 318+24 skips).
 
 **Gate:** три процесса выполняют API-сценарии; при отказе одного работающая пара продолжает прогресс, при недоступном quorum нет ложного успеха. Подтверждённые данные переживают restart. T-03…T-11/T-18 проверены на применимых реальных сценариях.
 

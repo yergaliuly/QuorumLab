@@ -282,3 +282,24 @@ M4 ветка feat/m4-kv-client от 005ed0f: [ADR-006](adr/0006-kv-session-and-
 Evidence: `/home/amateru/quorumlab-lab/runs/run-KyofCJpe/`, source HEAD 005ed0f + dirty M4, source.sha256/environment.txt/build.log и XML. System-out storage/integration подтверждает ext4 temp files; jqwik report — 500 tries/checks. Windows и RED/probe logs — ignored tmp/m4-*.log. После final build менялась только документация; source hashes сверяются перед commit.
 
 Закрыт M4 gate для test runtime: T-09/T-10/T-11 и применимые KV части T-03…T-06/T-18. Real HTTP/gRPC/three-process scenarios остаются M5, durable snapshots M6, внешний checker и performance M8. Короткий exhaustive checker имеет явный budget, не является формальным доказательством всех возможных histories. Real WAL replay в этих tests выполняется в одной JVM, не выдаётся за power loss.
+
+## M4 remote gate и M5 local gate, 1 декабря 2026
+
+M4 PR #8 merged 3173d82e0f29545f57cf9cd806cea863839b1a52. PR CI 46628902768, push 46628795985, main 46630226676 success, Ubuntu/Windows. Новый M5 срез — feat/m5-real-cluster, [ADR-007](adr/0007-real-node-network-and-identity.md), [дизайн](superpowers/specs/2026-12-01-real-cluster-design.md).
+
+| Проверка | Фактическое свидетельство |
+|---|---|
+| Peer transport / FR-13 | Envelope v1 roundtrip всех RPC; wrong version/cluster/recipient/membership/config, malformed entries и oversized batch отвергаются; реальный gRPC socket, foreign-cluster/rejected queue tests |
+| Runtime / S-02/S-08 | Единственный владелец core, bounded external admission, не теряемые WAL/apply completions; HTTP ждёт matching apply, transport Receipt не является Raft ack |
+| Identity/recovery / T-18 | Linux NodeData lock, persistent boot counter, CRC corruption, mismatch node/cluster/maxSessions, missing identity with history → fail closed |
+| HTTP/SDK / FR-01/02/08/09 | Strict JSON/UTF-8/UUID/int64/Base64, CAS/delete/tombstone/errors; actual HTTP request; stalled response body regression RED → GREEN, bounded body и whole-attempt deadline |
+| Три JVM / T-03…T-06/T-09…T-11/T-18 | ProcessClusterTest запускает executable distribution в 3 child processes: PUT/GET/CAS/DELETE, 64 KiB value, kill leader, majority loss без false success, old leader return, restart всех, dedup/revisions; короткая история LINEARIZABLE в независимой модели |
+| Docker / FR-14 | DockerClusterTest в отдельной bridge-сети: kill/failover/no quorum/full restart/dedup; non-root user; отказ checkpoint write через chmod → FAILED/WAL failure metric/нет success, другая пара продолжает |
+| Compose | Actual localhost-only HTTP bindings, peer unpublished, 3 separate volumes на ext4, UID/GID10001; API smoke + graceful all-node stop/up сохраняет data/session. Незавершённый request body закрыт через 5.789s |
+| Review regression | Неизменная application config закреплена на диске; сетевой fingerprint связывает fixed voters и KV semantics. Internal-network port issue воспроизведён отдельным контрольным опытом и исправлен на private bridge + loopback publication |
+| Windows | Final clean test build --no-build-cache SUCCESS: 342 registered / 318 non-skipped / 24 Linux skips, failures/errors=0, 34 suites, 60 tasks executed |
+| WSL/ext4 | Fresh run-zNumkfzU SUCCESS: 356/356, 0 failures/errors/skips, 34 suites, 49 executed/11 up-to-date; Docker task отдельно 1/1 SUCCESS |
+
+21 новый обычный случай + 335 прежних = 356 Linux invocations; Docker case считается отдельно, сценарии внутри case не выдаются за дополнительные JUnit tests. Полные source manifest/environment/build.log/XML сохранены в `/home/amateru/quorumlab-lab/runs/run-zNumkfzU/`; локальные command logs — ignored tmp/m5-*.log. Финальная image 5b9a6971dbee, Temurin base pinned digest в Dockerfile. После final builds менялась только документация; executable/config hashes сверяются перед commit.
+
+Применимые реальные T-03…T-11/T-18 дополнены network/process evidence; asymmetric partitions и полный fault campaign остаются M7–M8. FR-14 observability baseline есть, подробные benchmark distributions идут в M8. Snapshot T-14/T-15 остаются M6. Ни process kill, ни chmod failure не являются физическим power-loss тестом. M5 local gate пройден, remote CI/merge ещё ожидаются.
